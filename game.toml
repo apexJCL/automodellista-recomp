@@ -50,20 +50,20 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-tag = "v0.22.0"
-commit = "a994f6aec0972346f65063bd2586398aad1e4b21"
+tag = "v0.23.0"
+commit = "e40187fceae835266125d77e64bf28070be77b4a"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
 # `automodellista setup` clones it into external/xboxrecomp at this commit. A
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
-# Push round 20's public tag. It carries the lifter fix the port needs
-# (narrow mul/imul/div/idiv keep their 8- and 16-bit registers; without
+# A public tag with the lifter fix the port needs (since blinx2-v0.12.0:
+# narrow mul/imul/div/idiv keep their 8- and 16-bit registers; without
 # it the menus scroll on their own), so no local toolkit is needed.
-tag = "blinx2-v0.15.0"
+tag = "blinx2-v0.16.0"
 branch = "blinx2/portability"
-commit = "92f8954cac77fb95f11955ebd0b28b1267a31fdb"
+commit = "aa4fdc289af3d808feffa07ec66435da28ab855d"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -91,8 +91,11 @@ text_only = false
 # The CMake target and file name: build-win/automodellista_recomp.exe
 exe = "automodellista_recomp"
 # windows builds on every host (llvm-mingw); macos builds on a Mac (Apple
-# clang). Drop one to stop `build` offering it.
-targets = ["windows", "macos"]
+# clang); linux is the native Linux build (DXVK-native), cross-built
+# against the Steam Runtime 3.0 (sniper) sysroot. Drop one to stop `build`
+# offering it.
+targets = ["windows", "macos", "linux"]
+linux_dir = "build-linux"
 # The enhancements layer is built in, as for every game (render scale,
 # filter, fullscreen, pacing; its defaults leave the game stock), with the
 # APU's DSP JIT (the toolkit's default where it has an archive for the target).
@@ -117,7 +120,7 @@ app = "AutoModellista"
 product = "automodellista-recomp"
 # Windows, the SteamOS-like Linux PC (both from the windows build) and the
 # Mac.
-targets = ["windows", "steamos", "macos"]
+targets = ["windows", "steamos", "macos", "linux"]
 # The Homebrew formulae the macos target links, as BLiNX 1 and 2 and KUF:
 # the toolkit links SDL3 directly; sdl2 stays for hosts whose SDL2 is
 # sdl2-compat over SDL3.

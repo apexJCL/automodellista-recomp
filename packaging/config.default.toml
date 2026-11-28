@@ -26,6 +26,9 @@ scale = 1                 # internal resolution factor: 1 (stock 640x480) to 4
 aniso = 0                 # anisotropic filtering on mipmapped textures: 0 (stock,
                           # off) or 2..16; sharper ground and walls at a distance
                           # (Metal and Direct3D 11)
+ao_suited = false         # the cel-shaded art does not suit ambient occlusion
+                          # (render.ao): the menu says so; the option stays
+                          # off unless turned on
 
 [display]
 aspect = "4:3"            # "4:3" (stock), "16:9", "16:10" or "21:9" (Hor+: a wider
@@ -63,8 +66,26 @@ enabled = true            # the in-game menu over the game: F10, Guide+A or
                           # Buttons > R4 > Keyboard > F10). The game keeps
                           # running behind it and gets no input. Save writes
                           # only what you changed to config/config.toml.
-                          # false: no menu; with the strip off too, no
-                          # binding below is read
+                          # false (the toolkit's default): no menu; with the
+                          # strip off too, no binding under [input.actions]
+                          # is read
+
+[input.actions]
+# Host actions: what the host does, not the game. To change one, put it
+# under [input.actions] in config/config.toml: it replaces this line whole.
+# Reference: the toolkit's docs/runtime/config.md, "Host actions".
+menu.open = ["F10", "guide+a", "paddle1", "back+left_thumb@400"]
+                          # the toolkit's defaults, written out for a build on
+                          # a toolkit from before Back+L3 was one of them.
+                          # Back+L3 is for hosts that never pass Guide on
+                          # (SteamOS, the Xbox Game Bar on Windows, Steam
+                          # under Proton). A lone Back or L3 press reaches
+                          # the game, and so does the first of the two until
+                          # the second is down; while both are down the game
+                          # sees neither, and held 0.4 s they open the menu
+overlay.stats = "F3"      # toggles the stats strip; no key of the game's.
+                          # A toolkit default, written out for a build on a
+                          # toolkit from before F3 was one
 
 [overlay]
 stats = false             # the stats strip in the window's top right corner (fps,

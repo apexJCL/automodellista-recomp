@@ -9,13 +9,18 @@ and builds the wizard from game.toml's `[wizard]` table.
 
 ## [Unreleased]
 
+## [2026.11.3] - 2026-11-27
+
 **Auto Modellista, from the title screen to the race on PC, Steam Deck
 and Mac.** The first public build: the menus, the course, car and tuning
-screens, and a race on the grid, through Direct3D 11 (tested under Proton
-on the Deck; native Windows pending) or Metal.
+screens, and a race on the grid, through Direct3D 11 or Metal.
 
 ### Added
 
+- **Native Linux.** A native Linux bundle of the Direct3D 11 renderer
+  (dxvk-native), so SteamOS no longer needs Proton.
+- Vsync (`present.vsync`) and a master volume (`audio.volume`, Audio
+  page) on the menu; Back+L3 held opens it as in every game.
 - **Windows, Steam Deck and Mac packages**: `package windows`,
   `package steamos` and `package macos` build AutoModellista with your own
   dump inside. Saves and settings live in `%LOCALAPPDATA%\AutoModellista`,
@@ -42,16 +47,26 @@ on the Deck; native Windows pending) or Metal.
 
 ### For developers
 
-- **Pins:** xboxrecomp-cli v0.22.0 and toolkit blinx2-v0.15.0, both
-  public: no local `XBOXRECOMP_DIR` is needed. The toolkit brings the
-  lifter fix the menus need (narrow mul/imul/div/idiv keep their 8- and
-  16-bit registers; without it every menu scrolled on its own).
-- **Present shaders come from the toolkit:** blinx2-v0.15.0 stages
-  librashader and the `shaders/` presets beside every exe that links the
-  enhancements layer, so the game's own `xboxrecomp_present_shaders` call
-  is gone.
+- **Pins:** xboxrecomp-cli v0.23.0 and toolkit blinx2-v0.16.0, up from
+  v0.22.0 and blinx2-v0.15.0.
+- **Lifter fix:** narrow mul/imul/div/idiv keep their 8- and 16-bit
+  registers; without it every menu scrolled on its own.
 - **Seeds:** six function starts the analysis missed
   (`config/seed_functions.json`), among them the CRT thread start, the
   x87 exp kernel reached only through `_trandisp`, and the game options'
   type-dispatch thunk at 0x0008E880 (without it, changing the camera mode
   crashed).
+- **Toolkit blinx2-v0.16.0:** the dxvk-native D3D11 backend for Linux
+  and librashader's D3D11 runtime there; the occlusion settle on the GPU;
+  the checkpoint and semaphore defers, on by default; walker decode trims;
+  `d3d11_prof` GPU timestamps and `host_prof`; PNG frame dumps on writer
+  threads; `recomp --trace-stores`; `RECOMP_TRACE=suspend`; flags assigned
+  at joins the recompiler cannot follow; the NOTICE's LGPL list and the
+  patched librashader.so.
+- **CLI v0.23.0:** `package` for native Linux, with the migration from a
+  Proton install; `.recomp.json` for recomp.fyi; `doctor` warns on menu
+  drift; `disc run` and `disc list`; `bench golden` ships hdd seeds and
+  pad files to native Windows hosts; the build wizard's redesign (welcome,
+  update path, help report); `enhance` packs v4 to v6 (recolour, mips,
+  detile, dering, tone flattening); `report` replays menu bug reports; a
+  disk-floor guard.

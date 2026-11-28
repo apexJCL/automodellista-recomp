@@ -71,6 +71,7 @@ widescreen. A full season is not checked yet.
 |---|---|---|
 | Windows 10 or 11 | Direct3D 11 | Builds; not yet run on native Windows. |
 | Steam Deck, Linux (Proton) | Direct3D 11 (DXVK) | Plays from the title to a race. |
+| Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `automodellista package linux`; boots to the title and the attract movie. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. Not in the wizard yet. |
 | Mac (Apple silicon) | Metal | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
 
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
