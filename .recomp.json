@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Auto Modellista",
+  "system": "Xbox",
+  "type": "recomp",
+  "project": "automodellista-recomp",
+  "status": "released",
+  "targets": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "toolchain": "xboxrecomp"
+}

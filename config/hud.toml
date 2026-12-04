@@ -36,11 +36,27 @@ name = "draw_time"
 name = "left"
 kind = "left"
 
-# The top right: the lap count, the course map and its dots. The gauge
-# cluster at the bottom right stays where Hor+ puts it: the tachometer,
-# the gear and AT are a 3D model drawn in camera space (sub_0001C050 from
-# sub_000230C0), which no 2D entry draws, so its speed digits (sub_000224C0,
-# 0x00022518) stay unlisted beside it (design D6).
+# The cameras' projection helper (sub_001075D0): every camera's
+# D3DXMatrixPerspectiveFovRH call goes through it, so its call site names
+# the camera (am-hud-fix design D8).
+[[wrapper]]
+va = 0x001075D0
+name = "set_projection"
+
+# The screen camera (sub_0001C3B0): view identity, viewport 640x448 and a
+# 90-degree projection. The race main loop sets it before it draws the
+# gauge, and the start countdown's sign (sub_0007D500) sets it again for
+# itself, as do five other callers; its call site names which one
+# (am-hud-fix design D11).
+[[wrapper]]
+va = 0x0001C3B0
+name = "screen_camera"
+
+# The right edge: the lap count, the course map and its dots at the top,
+# and the gauge cluster at the bottom. The tachometer, its needle, the gear
+# box and the LCD box are a 3D model drawn under the race's screen camera
+# (sub_0001C3B0), which the [[projection]] row below moves; its speed
+# digits (sub_000224C0) are 2D and move with it (am-hud-fix design D1, D4).
 [[group]]
 name = "right"
 kind = "right"
@@ -72,3 +88,163 @@ note = "sub_00022CE0: the cars on the course map"
 ret_va = 0x00022E8E
 element = "lap_label"
 group = "right"
+
+[[site]]
+ret_va = 0x00022518
+element = "speed_digits"
+group = "right"
+note = "sub_000224C0: the digits in the gauge's LCD box, five quads a frame (am-hud-fix D7)"
+
+# The lap change's SEIKO lap time (sub_0007D1F0): stock puts it right of
+# the middle, over the tachometer, so it moves with the gauge. The gap to
+# the car ahead (sub_0007C0F0: 0x0007C126 and five blits) is centred in
+# stock and stays unlisted, and so does sub_0007D290, the same block
+# 204 px lower, never seen in a race. From a level-1 capture at the lap
+# change (runs/am-hud-fix/r9, am-hud-fix design D16).
+[[site]]
+ret_va = 0x0007D23D
+element = "lap_change_logo"
+group = "right"
+note = "sub_0007D1F0: the SEIKO logo's pieces, from the table at 0x37BED8"
+
+[[site]]
+ret_va = 0x0007D261
+element = "lap_change_time"
+group = "right"
+note = "sub_0007D1F0's draw_time calls: the lap time under the logo"
+
+[[site]]
+ret_va = 0x0007D280
+element = "lap_change_time"
+group = "right"
+
+# The gauge model's camera: the race main loop sub_0003C120 calls
+# screen_camera (returns 0x0003C256 or 0x0003C25D), which sets a 90-degree
+# projection through set_projection (its call returns to 0x0001C458).
+# Moving its clip x by the right group's offset puts the model at the right
+# edge with the digits. The world cameras (0x0001C225 and the others) are
+# untouched, and so are screen_camera's other callers: the countdown's sign
+# sets its own and stays centred (am-hud-fix design D1, D2, D8, D11).
+[[projection]]
+fn = 0x00183875
+name = "gauge_camera"
+out = "stack:0"
+order = "row"
+caller = 0x001075FA
+chain = [0x0003C256, 0x0003C25D]
+group = "right"
+viewport_w = 640
+note = "D3DXMatrixPerspectiveFovRH, called only by set_projection"
+
+# The menus' TV (main menu, arcade, course select): three flat meshes the
+# mesh renderer (sub_00121EC0, mesh record at stack:0) draws into the
+# menus' 640x448 offscreen target, symmetric about x = 0. Each is split
+# about its centre, nine-slice style, so at a wide aspect the blue
+# surround reaches both screen edges while the rounded screen and its
+# bezel keep their corners and only the straight edges stretch
+# (am-hud-fix design D5, D7, D9). The record's +0x1C is the vertex buffer,
+# whose +4 is the data's physical address; 36-byte vertices, x first; the
+# record's +0x28 is the vertex count.
+# px_per_unit: the surround's 66.7 units span 728 guest px at the main
+# menu's zoom, tuned against the frame's 107 px pad at 16:9.
+[[split]]
+fn = 0x00121EC0
+name = "tv_surround"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 120
+count_at = 0x28
+bbox = [-33.35, -24.19, 33.35, 24.19]
+px_per_unit = 10.92
+note = "the blue surround (mesh 0x81000440 on the main menu)"
+
+[[split]]
+fn = 0x00121EC0
+name = "tv_bezel"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 120
+count_at = 0x28
+bbox = [-32.36, -23.35, 32.36, 23.35]
+px_per_unit = 10.92
+note = "the dark bezel line"
+
+[[split]]
+fn = 0x00121EC0
+name = "tv_screen"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 120
+count_at = 0x28
+bbox = [-31.86, -22.87, 31.86, 22.87]
+px_per_unit = 10.92
+note = "the screen's inner layer"
+
+# The car-family TV (car select, style, colour, transmission, tuning and
+# rule): two pairs of flat meshes the same renderer draws from car select
+# on, symmetric about x = 0, the outer pair x +-68.15 and the inner pair
+# x +-63.38, each a 102- and a 186-vertex mesh. The first 102 vertices of
+# the long mesh have the short one's bounds, so every row also names the
+# record's vertex count (+0x28, count_at): each mesh takes its own row,
+# and no row reaches past a short mesh's end (am-hud-fix design D12).
+# px_per_unit: the style, colour, transmission, tuning and rule screens
+# share one camera, and at 10.92 their TV's left edge lands where 4:3 has
+# it (x 8 and 14 on two scanlines, against 115 and 121 unsplit at 16:9;
+# design D12). The pans between screens move it by more or less.
+[[split]]
+fn = 0x00121EC0
+name = "car_tv_outer_a"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 102
+count_at = 0x28
+bbox = [-68.15, -29.32, 68.15, 29.32]
+px_per_unit = 10.92
+note = "the outer pair's 102-vertex mesh (0x81002A00 at car select)"
+
+[[split]]
+fn = 0x00121EC0
+name = "car_tv_inner_a"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 102
+count_at = 0x28
+bbox = [-63.38, -27.70, 63.38, 27.70]
+px_per_unit = 10.92
+note = "the inner pair's 102-vertex mesh (0x81002980)"
+
+[[split]]
+fn = 0x00121EC0
+name = "car_tv_outer_b"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 186
+count_at = 0x28
+bbox = [-68.15, -29.32, 68.15, 29.32]
+px_per_unit = 10.92
+note = "the outer pair's 186-vertex mesh (0x81002A40)"
+
+[[split]]
+fn = 0x00121EC0
+name = "car_tv_inner_b"
+mesh = "stack:0"
+vertices = [0x1C, 0x04]
+physical = true
+stride = 36
+count = 186
+count_at = 0x28
+bbox = [-63.38, -27.70, 63.38, 27.70]
+px_per_unit = 10.92
+note = "the inner pair's 186-vertex mesh (0x810029C0)"

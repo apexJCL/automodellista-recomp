@@ -15,7 +15,7 @@ Deck. No emulator, and no disc in a drive once it is built.
 > | Your computer | Download |
 > |---|---|
 > | Windows 10 or 11 (x86-64) | `automodellista-wizard-<version>-windows-x64.zip` |
-> | Mac (Apple silicon) | `automodellista-wizard-<version>-macos.zip` |
+> | Mac (Apple silicon) | `automodellista-wizard-<version>-macos-arm64.zip` |
 > | Steam Deck or Linux PC | `automodellista-wizard-<version>-linux-x64.tar.gz` |
 <!-- /xbr:readme:download -->
 
@@ -63,9 +63,11 @@ route: [docs/playing.md](docs/playing.md#build-the-game).
 
 ## Status
 
-**From the title screen to the race.** The menus, the course, car and
-tuning screens, and a race on the grid run with sound, at 4:3 or
-widescreen. A full season is not checked yet.
+**Released and playable.** From the title screen to the race: the menus,
+the course, car and tuning screens, and a race on the grid run with
+sound, at 4:3 or widescreen, and the wizard builds the game for each
+system below. Nobody has played a full season on the port yet: if
+something stops you, [report it](#report-a-bug).
 
 | You play on | Graphics | State |
 |---|---|---|
@@ -74,11 +76,20 @@ widescreen. A full season is not checked yet.
 | Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `automodellista package linux`; boots to the title and the attract movie. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. Not in the wizard yet. |
 | Mac (Apple silicon) | Metal | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
 
+**iPhone and iPad (testing).** You can also build the game for your own
+iPhone or iPad on your own Mac with Xcode, sign it with your own Apple
+account, and play it with touch controls or a game controller. It is
+self-build only: no App Store, TestFlight or app file from this project,
+and the build never leaves your devices. It has been played on an
+iPhone 17 Pro and boots on an iPad Pro (M4).
+[docs/ios.md](docs/ios.md) has the steps.
+
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
-- Native Windows is not checked yet; the Steam Deck is.
-- On a wide screen the tachometer and the speed stay beside the middle
-  of the picture; the rest of the race HUD moves to the edges.
+- Native Windows is checked only as far as the menus and a whole race
+  on the US speedway; the Steam Deck is.
+- On a wide screen with the HUD mod on, the replay's panels stay in the
+  middle 4:3 area.
 - Play past the first races is not checked yet: expect crashes, and
   report them.
 
@@ -94,8 +105,8 @@ Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
 F10 on the keyboard (Guide+A, or Back+L3 held on a pad) opens a menu over
 the game while it keeps running. Its pages: Render (scale, aspect,
-filtering), Shaders, Mods, Stats, Controls, Saves and Files. Most settings
-apply at once; Save keeps what you changed.
+filtering), Shaders, Audio (volume), Mods, Stats, Controls, Saves and
+Files. Most settings apply at once; Save keeps what you changed.
 
 ![The in-game menu's Render page over the race at 16:9](docs/images/menu.png)
 
@@ -116,7 +127,7 @@ The wizard also asks for the render scale before it builds.
 | **Scaling filter** | Render | How the picture is stretched to the window: nearest is crisp, linear smooth, integer whole multiples only. | nearest |
 | **HUD margin** | Render | Pulls the HUD in from the screen edges on a wide picture (0 to 64). | 0 |
 | **Profile** | Shaders | A shader over the picture: crt-lottes, crt-lottes-fast or crt-hyllian for an old TV's look, fsr to upscale. | Off |
-| **HUD at the screen edges** | Mods | On a wide screen, the race HUD's position, lap times, lap count and course map move out to the edges. | on |
+| **HUD at the screen edges** | Mods | On a wide screen, the race HUD's position, lap times, lap count, course map and gauge cluster (tachometer, gear and speed) move out to the edges, and the menus' TV widens to both edges. | on |
 
 #### Render scale
 
@@ -188,10 +199,11 @@ profile of your own.
 #### HUD at the screen edges
 
 The game placed its race HUD for a 4:3 TV. On a wide screen, Mods > HUD
-at the screen edges moves the position, the lap times, the lap count and
-the course map out to the edges; the tachometer and the speed stay beside
-the middle. It does nothing at 4:3, and is on by default because at 4:3 it draws the
-stock frame.
+at the screen edges moves the position, the lap times, the lap count, the
+course map and the gauge cluster (the tachometer, the gear and the speed)
+out to the edges, and widens the menus' TV to both edges with its rounded
+corners kept. It does nothing at 4:3, and is on by default because at 4:3
+it draws the stock frame.
 
 ![The grid at 16:9 with the HUD in the 4:3 middle, and with the position, times, lap count and course map at the edges](docs/images/pair-hud-edges.png)
 
@@ -228,6 +240,7 @@ commands themselves go to
 | Document | For |
 |---|---|
 | [docs/playing.md](docs/playing.md) | building by hand, installing, the options, the in-game menu, known issues, troubleshooting |
+| [docs/ios.md](docs/ios.md) | building for your own iPhone or iPad, copying the game files, saves there |
 | [docs/developers.md](docs/developers.md) | how the port works, building from source, the toolchain and its pins, contributing |
 | [CHANGELOG.md](CHANGELOG.md) | what changed for players in each release |
 

@@ -14,7 +14,11 @@
    "0x0010E690",
    "0x0010E6C0",
    "0x0010E6F0",
-   "0x00022B20"
+   "0x00022B20",
+   "0x00183875",
+   "0x001075D0",
+   "0x00121EC0",
+   "0x0001C3B0"
   ],
   "signatures": {},
   "st0": [],
@@ -31,7 +35,11 @@
    "0x0010E690",
    "0x0010E6C0",
    "0x0010E6F0",
-   "0x00022B20"
+   "0x00022B20",
+   "0x00183875",
+   "0x001075D0",
+   "0x00121EC0",
+   "0x0001C3B0"
   ]
  },
  "functions": [
@@ -147,6 +155,42 @@
    "entry": "0x00022B20",
    "va": "0x00022B20",
    "name": "sub_00022B20",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x00183875",
+   "va": "0x00183875",
+   "name": "sub_00183875",
+   "signature": "",
+   "ret_pop": 20,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x001075D0",
+   "va": "0x001075D0",
+   "name": "sub_001075D0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x00121EC0",
+   "va": "0x00121EC0",
+   "name": "sub_00121EC0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x0001C3B0",
+   "va": "0x0001C3B0",
+   "name": "sub_0001C3B0",
    "signature": "",
    "ret_pop": 0,
    "x87": false,

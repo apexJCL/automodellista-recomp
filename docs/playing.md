@@ -108,9 +108,10 @@ controller settings > Back Grip Buttons > R4 > Keyboard > F10).
 
 ## Known issues
 
-- Native Windows is not checked yet; the Steam Deck is.
-- On a wide screen the tachometer and the speed stay beside the middle
-  of the picture; the rest of the race HUD moves to the edges.
+- Native Windows is checked only as far as the menus and a whole race
+  on the US speedway; the Steam Deck is.
+- On a wide screen with the HUD mod on, the replay's panels stay in the
+  middle 4:3 area.
 - Play past the first races is not checked yet: expect crashes, and
   report them.
 

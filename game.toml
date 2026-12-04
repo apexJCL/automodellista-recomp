@@ -6,6 +6,10 @@ schema = 1
 [game]
 name = "Auto Modellista"
 slug = "automodellista"
+# This game's recomp_env rows and defaults (CRI ADX: the guest lock and
+# scheduler; the hud mod's row), documented in docs/env.md.
+env_header = "src/env/recomp_env_game.h"
+env_doc = "docs/env.md"
 
 [xbe]
 path = "game_files/default.xbe"
@@ -50,8 +54,8 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-tag = "v0.24.0"
-commit = "61c54eb11033c3927b8aa22ba4db9942b547baad"
+tag = "v0.25.0"
+commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -61,13 +65,17 @@ url = "https://github.com/apexJCL/xboxrecomp.git"
 # A public tag with the lifter fix the port needs (since blinx2-v0.12.0:
 # narrow mul/imul/div/idiv keep their 8- and 16-bit registers; without
 # it the menus scroll on their own), so no local toolkit is needed.
-tag = "blinx2-v0.17.0"
+tag = "blinx2-v0.17.2"
 branch = "blinx2/portability"
-commit = "37c06e68865042d4874c0c79c3e7f06a05e312ed"
+commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
 llvm_mingw = "20260922"
+# The SDL3 release this game is tested with: doctor compares the installed
+# SDL3 against it, and `automodellista setup --ios` builds its source
+# tarball for iOS (no SDL3 package exists there).
+sdl3 = "3.4.18"
 
 [pipeline]
 # Stamped into every generated file: fixed for the life of the game.
@@ -118,13 +126,12 @@ game_files = "game_files"
 [package]
 app = "AutoModellista"
 product = "automodellista-recomp"
-# Windows, the SteamOS-like Linux PC (both from the windows build) and the
-# Mac.
+# Windows and the SteamOS-like Linux PC (both from the windows build), the
+# Mac, and the native Linux build (DXVK-native, from the linux build).
 targets = ["windows", "steamos", "macos", "linux"]
-# The Homebrew formulae the macos target links, as BLiNX 1 and 2 and KUF:
-# the toolkit links SDL3 directly; sdl2 stays for hosts whose SDL2 is
-# sdl2-compat over SDL3.
-brew = ["sdl2", "sdl3", "openssl", "libepoxy"]
+# The Homebrew formulae the macos target links (otool -L
+# build/automodellista_recomp): the toolkit links SDL3 directly, so no sdl2.
+brew = ["sdl3", "openssl", "libepoxy"]
 content = "packaging"
 templates = "packaging"
 icon = "xbe"
@@ -137,6 +144,15 @@ icon = "xbe"
 url = "git@github.com:apexJCL/automodellista-recomp.git"
 author = "carlos <4037632+apexJCL@users.noreply.github.com>"
 
+# What the public repo says about itself to recomp.fyi: `public export`
+# writes its .recomp.json from these keys (the CLI's docs/manifest.md,
+# [public.recomp]). Only what the repo vouches for: no unchecked IDs.
+[public.recomp]
+status = "released"
+# In the spec's spellings. The Steam Deck counts as Linux, so it is not
+# listed on its own; [package] targets (what gets packaged) stays apart.
+targets = ["Windows", "macOS", "Linux"]
+
 # The player build wizard (the CLI's docs/wizard.md): a windowed program
 # that clones this repo at the release tag, checks the host, asks for the
 # dump, a target and these options, and runs package. `./automodellista
@@ -146,7 +162,7 @@ author = "carlos <4037632+apexJCL@users.noreply.github.com>"
 [wizard]
 repo = "https://github.com/apexJCL/automodellista-recomp.git"
 targets = ["windows", "steamos", "macos"]
-# No icon: the CLI's generic gamepad glyph, as BLiNX 1 and 2 and KUF. The
+# No icon: the CLI's generic gamepad glyph, as BLiNX 1 and 2. The
 # game's art and the publishers' marks are not mine to publish; the
 # bundle's own icon comes from the player's XBE ([package] icon).
 # No [[wizard.fetch]] entries: the clone carries everything else the build
@@ -187,18 +203,25 @@ config = "present.fullscreen"
 [mods]
 # The 2D library's draw entries (design D2), hooked by src/hud_mod.c so the
 # HUD layer can move each element: one command struct per call, drawn
-# through Begin/SetVertexData4f/End. Then the HUD table's wrapper, the lap
-# times' digit helper (config/hud.toml).
+# through Begin/SetVertexData4f/End. Then the HUD table's own slots
+# (config/hud.toml; openspec change am-hud-fix): the lap times' digit
+# helper, D3DXMatrixPerspectiveFovRH and the cameras' projection helper
+# that calls it (the [[projection]] row and its wrapper, design D8), the
+# mesh renderer (the menu TV's [[split]] rows, design D9), and the screen
+# camera, whose call site scopes the projection row (design D11).
 hook_functions = ["0x0010E180", "0x0010E1E0", "0x0010E210", "0x0010E270",
                   "0x0010E2A0", "0x0010E2D0", "0x0010E300", "0x0010E4B0",
                   "0x0010E540", "0x0010E690", "0x0010E6C0", "0x0010E6F0",
-                  "0x00022B20"]
-# Each returns its result in eax (the 2D entries a handle, the helper
-# nothing) but the walk loses the x87 depth in the helpers they call.
+                  "0x00022B20", "0x00183875", "0x001075D0", "0x00121EC0",
+                  "0x0001C3B0"]
+# Each returns its result in eax or nothing (the 2D entries a handle, the
+# D3DX call its matrix pointer, the helpers nothing) but the walk loses the
+# x87 depth in the helpers they call.
 no_st0 = ["0x0010E180", "0x0010E1E0", "0x0010E210", "0x0010E270",
           "0x0010E2A0", "0x0010E2D0", "0x0010E300", "0x0010E4B0",
           "0x0010E540", "0x0010E690", "0x0010E6C0", "0x0010E6F0",
-          "0x00022B20"]
+          "0x00022B20", "0x00183875", "0x001075D0", "0x00121EC0",
+          "0x0001C3B0"]
 
 [hud]
 # The hud mod's table (src/hud_mod.c embeds it) and its id, for hud-map.

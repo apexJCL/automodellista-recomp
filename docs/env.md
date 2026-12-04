@@ -41,3 +41,20 @@ here depends on `config/hud.toml`.
 | `RECOMP_DISPLAY_HUD_MARGIN` | config | `display.hud_margin`: guest pixels, 0 (default) to 64, the edge elements move back in |
 | `hud` | trace | `[hud.site]` per listed site, `[hud.unlisted]` for 2D draws past the 4:3 columns that no row names, `[hud.skew]` and `[hud.skip]` for calls the layer refused |
 | `hud_capture`, `hud_capture_at` | debug | the mapping capture behind `./automodellista hud-map`: `hud_capture=DIR,hud_capture_at=FROM:COUNT`. The game's 2D has no vertex array, so its calls record through the mod's hooks (level 1), with the mod on: the call and its chain, no box (the mod's block is above the 64 MB the capture reads). With the mod off the hooks do nothing and those calls do not record |
+
+## iOS and iPadOS
+
+There is no launcher script on iOS: the toolkit's entry
+(`src/platform/ios_host.m`) does its work before `src/main.c` reads the
+environment. It applies `Documents/config/launch.env`, then the app's
+`launch.env.default` (from `packaging/ios/launch.env.default.ios`). Each key
+is set only when it is unset, so an Xcode scheme or `devicectl
+--environment-variables` beats both files, and the player's file beats the
+defaults. Then it sets `RECOMP_GAME_FILES=Documents/game_files`,
+`RECOMP_HDD_DIR=Documents/hdd`, `RECOMP_CONFIG=Documents/config/config.toml`
+and `RECOMP_STDIO_LOG=Documents/logs/game-<time>.log`, each also only when
+unset, and keeps the newest `LOG_KEEP` game logs. The defaults above
+(`RECOMP_GUEST_LOCK`, `RECOMP_DEBUG=guest_sched`, `RECOMP_VBLANK`) apply
+there as everywhere. iOS always presents on the display's refresh, and the
+audio DSP is off there (no `RECOMP_APU_DSP`): the game plays the plain mix.
+No key is new.
