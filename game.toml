@@ -54,20 +54,26 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-tag = "v0.25.0"
-commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
+# v0.27.0: the round 28 roll-up.
+tag = "v0.27.0"
+commit = "ed7cce00da2a8cca0c32f0b5b685ba34fb6a771c"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
 # `automodellista setup` clones it into external/xboxrecomp at this commit. A
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
-# A public tag with the lifter fix the port needs (since blinx2-v0.12.0:
-# narrow mul/imul/div/idiv keep their 8- and 16-bit registers; without
-# it the menus scroll on their own), so no local toolkit is needed.
-tag = "blinx2-v0.17.2"
+# A public tag with what the port needs, so no local toolkit is needed:
+# the lifter fix (since blinx2-v0.12.0: narrow mul/imul/div/idiv keep
+# their 8- and 16-bit registers; without it the menus scroll on their
+# own) and mod API v13 (since blinx2-v0.17.3: host images and file reads,
+# which the jp_handling mod's "Auto Modellista: International" branding
+# uses; older toolkits skip the branding). blinx2-v0.17.4 is the round 28
+# roll-up: the rep stos lifter fix (gen is regenerated with it) and mod
+# API v14, which AM's mods build against.
+tag = "blinx2-v0.17.4"
 branch = "blinx2/portability"
-commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
+commit = "57559ae0b57b8d2e3f75e17ceff841fd23c31d75"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -208,12 +214,54 @@ config = "present.fullscreen"
 # helper, D3DXMatrixPerspectiveFovRH and the cameras' projection helper
 # that calls it (the [[projection]] row and its wrapper, design D8), the
 # mesh renderer (the menu TV's [[split]] rows, design D9), and the screen
-# camera, whose call site scopes the projection row (design D11).
+# camera, whose call site scopes the projection row (design D11). Then the
+# controls' boot defaults (sub_000E7360), whose post the triggers mod hooks
+# (openspec change am-trigger-layout, design D3).
+# Last, the pedals mod's two (src/pedals_mod.c; openspec change
+# am-analog-pedals, design D6): accel_function and brake_func, the player
+# in eax, both void (accel_function's tail jmp is to rpm_control, whose
+# result its caller sub_000D5380 never reads).
 hook_functions = ["0x0010E180", "0x0010E1E0", "0x0010E210", "0x0010E270",
                   "0x0010E2A0", "0x0010E2D0", "0x0010E300", "0x0010E4B0",
                   "0x0010E540", "0x0010E690", "0x0010E6C0", "0x0010E6F0",
                   "0x00022B20", "0x00183875", "0x001075D0", "0x00121EC0",
-                  "0x0001C3B0"]
+                  "0x0001C3B0", "0x000E7360", "0x000D3800", "0x000D13A0",
+# The jp_handling mod's roots (openspec change am-jp-handling, design D3
+# and D4: each one's convention, return and ret n). The player is in the
+# register or argument named; every one ends in a plain ret.
+#  set_car_base_data  edi, once per car at race start; void
+#  set_def_weight     eax, at race start; void
+#  resistance_control R1, eax; void (ends in a tail jmp, to a void callee)
+#  add_brake_friction R2, ecx; void
+#  get_friction_circle R3, cdecl arg 0; void
+#  traction_control   esi, the axle (0 or 2) a cdecl argument; void (R4's
+#                     callee, which the replay path R9 also calls)
+#  driving_force_control R4, eax; void
+#  car_moment_func    R5, eax; void
+#  steering_func      R6, eax; void
+#  brake_func         R7, eax; void (also the pedals mod's, above: one
+#                     slot, both mods chained on it)
+#  engine_parts_eff_func R8, eax; void (its only callee that changed,
+#                     engine_eff_control, takes esi and has no other caller)
+#  rpm_control_for_speed R8, cdecl arg 0; void (ends in a tail jmp, to a
+#                     void callee)
+#  driving_force_from_rpm_for_replay R9, cdecl arg 0; void
+#  get_weight_move    R10, cdecl arg 0 (arg 1 a float); void (the axle
+#                     loads; car_move's, and the net and replay paths')
+#  turbo_control2, muff_control, engine_eff_control: R8's tail, called
+#                     only by engine_parts_eff_func, each with the player
+#                     in esi; void (task 3.3: JP skips the three for the
+#                     computer's cars, and its engine_eff_control differs)
+#  parts_data_sub     not a root: the car select's stock parts (task 3.4);
+#                     the kind in eax, the car_info slot cdecl arg 0; void
+#  ranking_default, game_load_set, game_save_set: not roots, the JP
+#                     records (task 5.2): the time attack rankings' defaults,
+#                     and their copy out of and into the save; void
+                  "0x000C25E0", "0x000C24E0", "0x000D1050", "0x000CCD30",
+                  "0x000D0F50", "0x000CC350", "0x000D10D0", "0x000D52D0",
+                  "0x000D0BD0", "0x000D39B0", "0x000D12A0", "0x000D3A20",
+                  "0x000D35F0", "0x000CBFA0", "0x000CC140", "0x000D1080",
+                  "0x000B3D60", "0x000DA390", "0x000E8980", "0x000E8880"]
 # Each returns its result in eax or nothing (the 2D entries a handle, the
 # D3DX call its matrix pointer, the helpers nothing) but the walk loses the
 # x87 depth in the helpers they call.
@@ -221,7 +269,99 @@ no_st0 = ["0x0010E180", "0x0010E1E0", "0x0010E210", "0x0010E270",
           "0x0010E2A0", "0x0010E2D0", "0x0010E300", "0x0010E4B0",
           "0x0010E540", "0x0010E690", "0x0010E6C0", "0x0010E6F0",
           "0x00022B20", "0x00183875", "0x001075D0", "0x00121EC0",
-          "0x0001C3B0"]
+          "0x0001C3B0", "0x000E7360", "0x000D3800", "0x000D13A0",
+# The jp_handling roots return nothing (every ret follows an fstp, a pop or
+# a call whose result no caller reads; no caller reads st0 after them), but
+# the walk loses the x87 depth in their callees.
+          "0x000C25E0", "0x000C24E0", "0x000D1050", "0x000CCD30",
+          "0x000D0F50", "0x000CC350", "0x000D10D0", "0x000D52D0",
+          "0x000D0BD0", "0x000D39B0", "0x000D12A0", "0x000D3A20",
+          "0x000D35F0", "0x000CBFA0", "0x000CC140", "0x000D1080",
+          "0x000B3D60", "0x000DA390", "0x000E8980", "0x000E8880"]
+
+# The owner's texture pack (`automodellista enhance textures`, xboxrecomp-cli
+# docs/texture-pack.md; openspec change texture-pack). The textures are TIM2
+# pictures in the CRI AFS archives: afs01 once per region (the game opens all
+# three and reads its language's), afs02 for a few more. Most entries are
+# packed files (an offset table) compressed with lz16w. The game uploads each
+# picture as P8 with its indices unchanged, so every plane gets a recolour
+# entry, and a 32-bit CLUT picture an exact one too (the file's alpha is
+# 0..255 on this port). The 16-bit CLUTs (the gauges) widen some other way:
+# recolour entries only (design D3, Q3). Dumps add what no file holds: the
+# atlases the game builds at load. Classes by name (design D6); the owner's
+# scales and upscalers are config/enhance-textures.toml's.
+[enhance.textures]
+sources = ["afs", "dump"]
+afs = ["src/afs/afs01_xj.afs", "src/afs/afs01_xp.afs", "src/afs/afs01_xu.afs", "src/afs/afs02.afs"]
+codec = "lz16w"
+split = "offsets"
+tim2_alpha = "as-is"
+tim2_clut16 = "none"
+classes = { font = ["*/font.bin/*"], text = [
+  "*_xj.bin/*", "*_xp.bin/*", "*_xu.bin/*", "*_e.bin/*", "*_k.bin/*", "*_n.bin/*",
+], ui = [
+  "*/demo*.bin/*", "*/dm*_spr*.bin/*", "*/pad_*spr*.bin/*", "*/cap_logo_spr.bin/*",
+  "*/loading.bin/*", "*/nintendo.bin/*", "*/yn00tex.bin", "*/mtr_*.bin/*", "*/cockpit.bin/*",
+], world = [
+  "*/stg*.bin/*", "*/test_stg*.bin/*", "*/car[0-9]*.bin/*", "*/car_com.bin/*",
+  "*/car_ch_wheel.bin/*", "*/_x_envtex*.bin/*", "*/_x_effect.bin/*", "*/rain.bin/*",
+  "*/ncw_tex*.bin/*", "*/rs_deftex_xbox.bin/*",
+] }
+# First in `enhance textures compare`: a gauge, a menu card, a track tile, a car body.
+preview = ["*/mtr_450.bin/0*", "*/dm_car00_xu.bin/*", "*/stg001xb.bin/18*", "*/car450.bin/27*"]
+
+# xbr enhance glyphs: the run-time text (menus, car descriptions,
+# help lines) redrawn for render.scale. sub_00124000 copies each new
+# character's 2-bit 20x20 glyph into a 22x22 cell of a 256x256 P8 page
+# (palette indices 0 transparent, 1 border, 2 AA, 3 white); the toolkit's
+# textures.glyphs draws those cells from the file this builds.
+[enhance.glyphs]
+# afs01_xu only: the glyph files are byte-identical in xj and xp.
+afs = ["src/afs/afs01_xu.afs"]
+codec = "lz16w"
+# The glyph-cache page: 256x256 P8, 22x22 cells holding 20x20 2-bit glyphs
+# whose indices 0..3 are the stock ramp (transparent, border, AA, white).
+page = [256, 256]
+cell = [22, 22]
+glyph = [20, 20]
+bpp = 2
+max_index = 3
+ramp = [0, 1, 2, 3]
+
+# The UTF-8 path (every dashboard language but Japanese): sub_001244F0's
+# page table, then 215 glyphs. Stock metrics: cap 12 px (H rows 5-16),
+# baseline 17, ink centred near x 5 in a half-width advance.
+[[enhance.glyphs.set]]
+name = "latin"
+entry = "*/cleb1020.bin"
+layout = "utf8-paged"
+header = 0x1100
+kind = "half"
+half_cap = 12
+half_baseline = 17
+half_centre = 5.0
+
+# The Shift-JIS path (XGetLanguage 2): JIS X 0208 order from 0x2121, with
+# sub_00124400's single-byte text in rows 0x29 (ASCII, as JIS X 0201) and
+# 0x2A (half-width kana). Stock: half-width cap 14 (rows 3-16), baseline
+# 17, centre 4.9; kanji ink about 16 px, centred near (10, 9.75).
+[[enhance.glyphs.set]]
+name = "japanese"
+entry = "*/s20rm04.bin"
+layout = "jis"
+codes = "text"
+# The XBE's strings (menus, car descriptions) and the archives' text
+# tables (the help and the mails); the other entries that scan as
+# Shift-JIS are image data.
+text_entries = ["*/ask.bin", "*/mail_tbl01.bin", "*/mail_tbl02.bin"]
+roman_row = 0x29
+kana_row = 0x2A
+half_cap = 14
+half_baseline = 17
+half_centre = 4.9
+full_ref = "国"
+full_ink = 16
+full_centre = [10.0, 9.75]
 
 [hud]
 # The hud mod's table (src/hud_mod.c embeds it) and its id, for hud-map.

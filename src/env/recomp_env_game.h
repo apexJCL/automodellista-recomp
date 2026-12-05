@@ -26,10 +26,23 @@
  * The lock alone, FIFO and blind to priority, still hung 3 of 6 headless
  * runs; with guest_sched the guest CPU honours the priority and counts the
  * foreign suspend, and 6 of 6 passed. */
-/* The hud mod's setting names its env row, and the mod API refuses a
- * setting whose row is missing (src/hud_mod.c). */
+/* The mods' settings name their env rows, and the mod API refuses a
+ * setting whose row is missing (src/hud_mod.c, src/triggers_mod.c,
+ * src/pedals_mod.c, src/jp_handling/jp_mod.c). */
 #define RECOMP_ENV_GAME_KEYS(X) \
-    X(HUD, CONFIG, "RECOMP_HUD", NULL, "enhancements: mods.hud.enable, off|on (the HUD at the edges of a wide display.aspect; on by default)")
+    X(HUD, CONFIG, "RECOMP_HUD", NULL, "enhancements: mods.hud.enable, off|on (the HUD at the edges of a wide display.aspect; on by default)") \
+    X(TRIGGERS, CONFIG, "RECOMP_TRIGGERS", NULL, "enhancements: mods.triggers.enable, off|on (a new player starts on controller type C, RT accelerates and LT brakes; a save keeps its own; on by default)") \
+    X(PEDALS, CONFIG, "RECOMP_PEDALS", NULL, "enhancements: mods.pedals.enable, off|on (a pad's triggers give partial throttle and braking; off by default)") \
+    X(PEDALS_DEAD_ZONE, CONFIG, "RECOMP_PEDALS_DEAD_ZONE", NULL, "enhancements: mods.pedals.dead_zone, 0..50 percent of trigger travel before the pedal moves (default 8)") \
+    X(PEDALS_CURVE, CONFIG, "RECOMP_PEDALS_CURVE", NULL, "enhancements: mods.pedals.curve, 0.5..3.0, the response exponent (1 linear, the default)") \
+    X(PEDALS_TRACE, TRACE, "pedals", NULL, "the pedals mod: each pedal's trigger byte and target, then throttle, brake and speed, one frame in 30") \
+    X(AM_JP_HANDLING, CONFIG, "RECOMP_AM_JP_HANDLING", NULL, "enhancements: mods.jp_handling.enable, off|on (the JP release's handling, on its bundled tables; off by default)") \
+    X(AM_JP_STICK, CONFIG, "RECOMP_AM_JP_STICK", NULL, "enhancements: mods.jp_handling.stick, ps2|xbox|custom: the left stick's steering in a JP race (ps2, the default: the JP disc's read; xbox: the Xbox game's curve; custom: the PS2's read with the three stick settings)") \
+    X(AM_JP_STICK_DEAD_ZONE, CONFIG, "RECOMP_AM_JP_STICK_DEAD_ZONE", NULL, "enhancements: mods.jp_handling.stick_dead_zone, with stick custom: 0..50 percent of the stick's tilt before the wheels turn (default 31, the PS2's)") \
+    X(AM_JP_STICK_CURVE, CONFIG, "RECOMP_AM_JP_STICK_CURVE", NULL, "enhancements: mods.jp_handling.stick_curve, with stick custom: 0.5..3.0, the response exponent past the dead zone (1 linear, the default and the PS2's)") \
+    X(AM_JP_STICK_FULL_LOCK, CONFIG, "RECOMP_AM_JP_STICK_FULL_LOCK", NULL, "enhancements: mods.jp_handling.stick_full_lock, with stick custom: 50..100 percent of the stick's tilt at which the wheels reach full lock (default 100)") \
+    X(AM_JP_ELF, CONFIG, "RECOMP_AM_JP_ELF", NULL, "enhancements: mods.jp_handling.elf, optional: your own SLPM_651.24, to check the bundled tables against (default jp/SLPM_651.24 in the game's data folder, then in the game files)") \
+    X(AM_JP_TEL, TRACE, "jp_tel", NULL, "the jp_handling mod's telemetry: the player's car each frame (both modes; the mod on, or off with the menu enabled), its car_info slot and unlock bits when they change and its struct as it first moves ([JP_TEL] info, unlocks, player hex lines), the roots' calls per car and frame every 600 frames and the grips twice a second (mod on) ([JP_TEL] lines)")
 
 #define RECOMP_ENV_GAME_DEFAULTS(D) \
     D(GUEST_LOCK, "1") \

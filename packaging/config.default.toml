@@ -1,15 +1,19 @@
 # Auto Modellista options: every key at its default. Each default is the stock
-# behaviour except three: present.pacing sleeps (the frames are the same as
+# behaviour except four: present.pacing sleeps (the frames are the same as
 # the console's spin and it frees a CPU core), the in-game menu is on
 # (closed, it changes no frame; the game loses only the presses of the chords
-# that open it, Guide+A and Back+L3), and the cache partition lives in memory
+# that open it, Guide+A and Back+L3), the cache partition lives in memory
 # (storage.ram_cache: the game sees the same files, the host disk is
-# spared). The hud mod's switch is on too, but the mod acts only at a wide
-# display.aspect, so at 4:3 the game is stock. The game reads this file on
-# each launch, beside its executable; it is never copied, and an update
-# replaces it, so new keys and defaults reach you. Do not edit it: put the
-# keys you change in config/config.toml (copy a line from here), which the
-# game creates with a short comment the first time and never overwrites.
+# spared), and a player with no save starts on the game's controller type C
+# instead of type A (mods."triggers.enable"; a save keeps its own type; the
+# mod's built-in default is off, so a run without this file,
+# RECOMP_CONFIG=none, is stock). The hud mod's switch is on too, but the mod acts
+# only at a wide display.aspect, so at 4:3 the game is stock. The game reads
+# this file on each launch, beside its executable; it is never copied, and
+# an update replaces it, so new keys and defaults reach you. Do not edit
+# it: put the keys you change in config/config.toml (copy a line from
+# here), which the game creates with a short comment the first time and
+# never overwrites.
 # Environment variables (RECOMP_*, config/launch.env in a bundle) override
 # both. Reference: the toolkit's docs/runtime/config.md.
 #
@@ -152,9 +156,45 @@ language = "en"           # the language the game is told the console is set
 "hud.enable" = "on"       # the race HUD at the edges of a wide screen (on by
                           # default, as BLiNX 2's HUD mod); "off" keeps it in
                           # the 4:3 frame. Nothing at 4:3. Also on the Mods page
+"triggers.enable" = "on"  # a new player starts on controller type C: the right
+                          # trigger accelerates, the left brakes (on by default,
+                          # the user's call; "off" is the game's type A, A and
+                          # X). A save keeps the type it chose. The triggers are
+                          # on/off, as the game reads a pad. Read at start;
+                          # also on the Mods page
+"pedals.enable" = "off"   # "on": a pad's triggers give partial throttle and
+                          # braking, as a wheel's pedals (the game's are on/off).
+                          # Also on the Mods page
+"pedals.dead_zone" = 8    # with pedals on: percent of trigger travel, 0..50,
+                          # before the pedal moves
+"pedals.curve" = 1.0      # with pedals on: the response, 0.5..3.0; 1 is linear,
+                          # higher gives finer control early in the travel
+"jp_handling.enable" = "off"  # "on": the JP PS2 release's handling, on its
+                          # tables, which come with the game (docs/env.md).
+                          # Takes effect at the next race. Also on the Mods page
+"jp_handling.stick" = "ps2"  # with jp_handling on: the left stick's steering,
+                          # "ps2" (the JP disc's), "xbox" (the Xbox game's
+                          # curve) or "custom" (the three below). Also on the
+                          # Mods page
+"jp_handling.stick_dead_zone" = 31  # with stick "custom": percent of the
+                          # stick's tilt, 0..50, before the wheels turn
+"jp_handling.stick_curve" = 1.0  # with stick "custom": the response,
+                          # 0.5..3.0; 1 is linear, higher gives finer control
+                          # near the centre
+"jp_handling.stick_full_lock" = 100  # with stick "custom": percent of the
+                          # stick's tilt, 50..100, at which the wheels reach
+                          # full lock
+# "jp_handling.elf" = ""   # optional: your own SLPM_651.24 (the JP disc's ELF),
+                          # only to check the bundled tables against; empty:
+                          # jp/SLPM_651.24 in the game's data folder (beside the
+                          # saves; scripts/am_jp_import.py copies it there),
+                          # then <game files>/jp/
 
 # [textures]
 # pack = "none"           # a texture pack file, relative to the executable;
 #                         # `package --hud-pack` writes this table itself
 # font = "on"             # a pack's font-atlas entries, "on" or "off"
 # text = "on"             # a pack's baked-text entries, "on" or "off"
+# glyphs = "none"         # the run-time text redrawn at render.scale: the
+#                         # glyphs.xrgl `enhance glyphs` builds from your
+#                         # game files, in the textures folder (off: stock)

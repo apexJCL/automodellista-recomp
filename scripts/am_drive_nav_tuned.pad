@@ -1,0 +1,40 @@
+# The Xbox Auto Modellista from boot to the Time Attack grid, for
+# scripts/am_drive.py (openspec change am-jp-handling, design D10, setup
+# `dc5-tuned`): Suzuka, Honda Integra Type R (DC5), style normal, the first
+# colour, AT, the tuning screen's "auto tuning" (the recommended tuning).
+# am_drive_nav.pad with "auto tuning" chosen in place of "next".
+# Flip-timed; each press waits well past its screen. The save dir must hold
+# a save: the boot asks to load it (the A at f2700) and says it is loaded
+# (the A at f3700). The run: RECOMP_PAD_SCRIPT=@this, RECOMP_PAD_LIVE=<file>,
+# RECOMP_TRACE=jp_tel, then `am_drive.py log` drives from the grid.
+f600:start:6
+f1200:start:6
+f1800:start:6
+f2700:a:6
+f3700:a:6
+# main menu (arcade) > arcade
+f4300:a:6
+# single race > time attack
+f4900:down:6
+f4980:down:6
+f5060:a:6
+# course suzuka, BGM
+f5800:a:6
+f6400:a:6
+# maker list from Dodge: down 4 to Honda
+f7000:down:6
+f7080:down:6
+f7160:down:6
+f7240:down:6
+f7320:a:6
+# NSX > S2000 > Integra DC5
+f8000:down:6
+f8080:down:6
+f8200:a:6
+# style normal, colour, AT, auto tuning (down from next), go race
+f8800:a:6
+f9300:a:6
+f9800:a:6
+f10150:down:6
+f10300:a:6
+f10800:a:6

@@ -75,6 +75,9 @@
 #  endif
 #endif
 #include "hud_mod.h"
+#include "triggers_mod.h"
+#include "pedals_mod.h"
+#include "jp_handling/jp_mod.h"
 
 /*
  * If xboxrecomp.h is not an umbrella header in your setup, include
@@ -978,12 +981,19 @@ static void host_enhance_init(void)
 #ifdef AM_HAVE_MODS
     /* The mods' table goes to the layer before xbox_enhance_init, which
      * runs their inits last. A NULL entry ends it, so a mod is added only
-     * when built (hud_mod is NULL before mod API v6). */
-    static const struct xbox_mod *mods[2];
+     * when built (hud_mod is NULL before mod API v6, pedals_mod and jp_mod
+     * before v12). */
+    static const struct xbox_mod *mods[5];
     int nm = 0;
 
     if (hud_mod())
         mods[nm++] = hud_mod();
+    if (triggers_mod())
+        mods[nm++] = triggers_mod();
+    if (pedals_mod())
+        mods[nm++] = pedals_mod();
+    if (jp_mod())
+        mods[nm++] = jp_mod();
     xbox_mod_register_table(mods);
 #endif
     xbox_enhance_init(".", NULL);

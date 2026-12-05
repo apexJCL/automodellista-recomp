@@ -94,10 +94,35 @@ set(GAME_SOURCES
     src/main.c
     src/recomp_manual.c
     src/hud_mod.c
+    src/triggers_mod.c
+    src/pedals_mod.c
+    src/jp_handling/jp_mod.c
+    src/jp_handling/jp_friction.c
+    src/jp_handling/jp_moment.c
+    src/jp_handling/jp_drive.c
+    src/jp_handling/jp_brake.c
+    src/jp_handling/jp_engine.c
+    src/jp_handling/jp_resist.c
+    src/jp_handling/jp_steer.c
+    src/jp_handling/jp_weight.c
+    src/jp_handling/jp_tables.c
+    src/jp_handling/jp_brand.c
+    src/jp_handling/jp_records_file.c
+    src/jp_handling/jp_bundle.c
+    src/jp_handling/jp_sha256.c
     # Add game-specific sources here, e.g.:
     # src/asset_loader.c
     # src/custom_renderer.c
 )
+
+# The jp_handling ports match the JP MIPS bit for bit (scripts/
+# test_jp_dynamics.py): no fused multiply-adds, which the R5900 has none of.
+set_source_files_properties(
+    src/jp_handling/jp_friction.c src/jp_handling/jp_moment.c
+    src/jp_handling/jp_drive.c src/jp_handling/jp_brake.c
+    src/jp_handling/jp_engine.c src/jp_handling/jp_resist.c
+    src/jp_handling/jp_steer.c src/jp_handling/jp_weight.c src/jp_handling/jp_mod.c
+    PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
 
 # The recomp pipeline also generates a dispatch header and function declarations.
 # These are included by the generated .c files:

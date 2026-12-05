@@ -19,9 +19,9 @@ developers' side is in [developers.md](developers.md).
 | You play on | Bundle | Graphics | Audio | Status |
 |---|---|---|---|---|
 | Steam Deck, Linux (Proton) | `steamos` (the Windows build, run under Proton through `umu-run`) | Direct3D 11 (DXVK) | XAudio2 (FAudio) | Plays from the title to a race. |
-| Steam Deck, or an x86-64 Linux with glibc 2.31+ and Vulkan (testing) | `linux` (the native build, no Proton) | Direct3D 11 over Vulkan (DXVK-native) | SDL3 | Testing; boots to the title and the attract movie; not in the wizard yet. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. |
+| Steam Deck, or an x86-64 Linux with glibc 2.31+ and Vulkan (testing) | `linux` (the native build, no Proton) | Direct3D 11 over Vulkan (DXVK-native) | SDL3 | Testing; tested by hand on a Steam Deck, where it plays; not in the wizard yet. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. |
 | Mac (Apple silicon) | `macos` (`.dmg`) | Metal | SDL3 (CoreAudio) | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
-| Windows 10 or 11 | `windows` (a setup program) | Direct3D 11 | XAudio2 | Builds; not yet run on native Windows. |
+| Windows 10 or 11 | `windows` (a setup program) | Direct3D 11 | XAudio2 | Plays from the title to a race; races on Suzuka and the U.S. speedway checked. |
 
 The game draws at 640x480 and 4:3, as on the Xbox; a wide window or screen
 is pillarboxed, never stretched. The render scale draws it sharper, and a
@@ -93,6 +93,31 @@ there. Defaults that differ from the Xbox:
   `ram_cache = false` under `[storage]` puts the files back on the disk.
 - `present.surface = "auto"`: in SteamOS Game Mode the game hands gamescope
   the frame to scale instead of a window (`"window"` restores that).
+- `mods."triggers.enable" = "on"`: a new player starts on the game's
+  controller type C (see [Controls](#controls)). `"off"` is the Xbox's
+  type A.
+
+### Controls
+
+A player with no save starts on the game's controller type C, the modern
+racing layout: the right trigger accelerates, the left trigger brakes, the
+left stick steers, and the face buttons and Black and White take the rest.
+On the Xbox a new save started on type A (A accelerates, X brakes); type
+C was one pick away. Your save keeps the type it chose, so an older save
+stays on its layout: pick type C in the game's controller settings
+to change it. `mods."triggers.enable" = "off"` (also on the menu's Mods
+page, from the next start) leaves new players on type A. A save you make
+keeps whatever type the controls hold then, so a new player's first save
+stores type C.
+
+With the keyboard and no save, the throttle and the brake are the keys
+for the triggers: 3 accelerates and 1 brakes (Z, the A button, was the
+throttle on type A).
+
+The triggers are on/off, not gradual: the game turns a trigger pressed
+past a quarter of its travel into full throttle (or full brake) within a
+fraction of a second, as it did on the Xbox with type C. The touch
+controls on iPhone and iPad have both triggers, which work the same.
 
 ### The in-game menu
 
@@ -106,10 +131,157 @@ for itself: use Back+L3, or bind R4 to F10 once in Steam Input (the game's
 controller settings > Back Grip Buttons > R4 > Keyboard > F10).
 `[menu] enabled = false` turns the menu off.
 
+### Analog pedals
+
+On a pad, the game's accelerator and brake are on or off: the trigger
+counts as pressed from a quarter of its travel, and the car then ramps
+to full throttle in about 11 frames. The `pedals` mod, off by default,
+makes the triggers work like a wheel's pedals: a light press gives light
+throttle or braking. Turn it on from the menu's Mods page (Analog pedals),
+or under `[mods]` in your `config.toml`:
+
+```toml
+[mods]
+"pedals.enable" = "on"
+"pedals.dead_zone" = 8    # percent of travel before the pedal moves, 0..50
+"pedals.curve" = 1.0      # 1 linear; up to 3.0 for finer control early on
+```
+
+It applies to whichever analog button is bound to accelerate or brake in
+the game's controller setup (a trigger, or A, B, X, Y, Black or White).
+Modern pads report A, B, X and Y as fully pressed or released, so it
+needs the triggers on accelerate and brake: controller type C, which
+new players start on (above).
+With a d-pad direction bound there, or with a wheel, the game's own
+pedals stay. The pedal moves no faster than the game's own ramp, so a
+keyboard key, a touch pedal or a modern pad's A and X drive exactly as
+without the mod.
+Replays and ghosts record the car's path, so they show the lap as you
+drove it.
+
+### JP handling (opt-in)
+
+The Xbox release drives with the U.S. Tuned physics of the U.S. PS2
+release. The original Japanese PS2 release (SLPM-65124) handles
+differently: more grip through fast corners, less steering lock at speed,
+a slower steering wheel on the d-pad, a smaller weight transfer and its
+own tyre, brake and engine numbers. Mods > **Handling: JP original** (`mods."jp_handling.enable" =
+"on"` in `config.toml`) runs the JP release's handling routines in place
+of the U.S. ones. It is off by default, and off the game is unchanged.
+
+- **You need only the Xbox game.** The JP handling tables come with the
+  game. Nothing is needed from the JP disc.
+- **The JP disc is an optional cross-check.** If you own it, copy its
+  executable to the game's data folder, and the mod checks the bundled
+  tables against it once a run (one log line if they differ; it runs on
+  the bundle either way):
+
+  ```sh
+  uv run python scripts/am_jp_import.py /path/to/your/am-jpn.iso
+  ```
+
+  The script checks that the image is SLPM-65124 and refuses any other
+  disc. An installed game may keep its data elsewhere: the Mods page's
+  "JP tables" line names the path the mod looked at; pass its folder as
+  `--dest`, or set `mods."jp_handling.elf"` to the file's path.
+- **It takes effect at the next race.** Turning it off during a race puts
+  the U.S. handling back at once.
+- **Every car**, the nine Xbox-only cars included, drives on JP physics
+  with its own Xbox data. The cars start with the JP release's stock
+  parts (tyres and brakes) instead of the U.S. ones. Computer drivers keep
+  the Xbox's driving.
+- **Records.** While the mod is on, the time attack records are a separate
+  JP set in `jp/jp_records` in the data folder. The game's save keeps the
+  U.S. Tuned times, so the two sets never mix.
+- **System link races always run U.S. Tuned**: both consoles must drive the
+  same physics. A message says so when such a race starts.
+- **Replays and ghosts** play back in either mode.
+- **The left stick** steers as the PS2 stick did while the mod is on:
+  nothing in the first third of its tilt, then evenly to full lock, as on
+  the JP disc. A half tilt turns the wheels about a quarter of the lock
+  (the Xbox's own curve gives about an eighth). As on the PS2, the
+  stick's whole tilt counts, not only its sideways part: a diagonal
+  steers further than sideways alone, and pushing the stick straight up
+  steers right. Off, or in a U.S. race, the stick keeps the Xbox's curve.
+  The d-pad is the same either way.
+- **Auto Modellista: International.** While the mod is on, the title
+  logo reads "international" in place of "U.S.-tuned", the voice at the
+  title says "Auto Modellista!" without "U.S. tuned", and the window and
+  the menu carry the name. The logo is redrawn from your own game's
+  logo when the title screen loads (Metal and D3D11; the CPU and GLES
+  renderers keep the stock logo). The opening movie's last shot still
+  shows the U.S.-tuned logo.
+- **Stick settings.** The mod's page (Mods > Handling: JP original, A)
+  lets you tune the stick. The changes apply at once, even mid-race:
+  - **Stick steering**: `ps2` (the default, as above), `xbox` (the Xbox
+    game's own curve, sideways tilt only), or `custom`.
+  - With `custom`: **Stick dead zone** (0 to 50% of the tilt, default
+    31, the PS2's), **Stick response curve** (0.5 to 3.0, default 1,
+    linear as on the PS2; higher gives finer control near the centre)
+    and **Stick full lock at** (50 to 100% of the tilt, default 100, the
+    stick's edge). At its defaults, `custom` steers exactly as `ps2`.
+
+  ```toml
+  [mods]
+  "jp_handling.stick" = "custom"   # "ps2", "xbox" or "custom"
+  "jp_handling.stick_dead_zone" = 10
+  "jp_handling.stick_curve" = 1.5
+  "jp_handling.stick_full_lock" = 90
+  ```
+
+- **Steering wheels** are read linearly over their travel. The mode is
+  checked on pads (the d-pad and the stick); a run on a real wheel is
+  still to come.
+
+## Texture pack
+
+At render scale 2 or more the 3D is sharp, but the textures are still the
+game's own, stretched. A texture pack replaces them with larger versions.
+The CLI reads the game's textures straight from its archives (`src/afs/`),
+so a pack needs no dump to name them:
+- the menus, the gauges, the cockpit and the font page through xBR at 4x,
+  which keeps the digits' and letters' strokes square, and the menu art
+  with text through xBR at 2x;
+- the tracks and cars at 2x through Upscayl's high-fidelity-4x model, then
+  sharpened. Install [Upscayl](https://upscayl.org) and name its
+  `upscayl-bin` and the model in `config/enhance-textures.local.toml`:
+
+  ```toml
+  [upscaler.high-fidelity-4x]
+  path = "/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin"
+  model = "high-fidelity-4x"
+  ```
+
+  Both lines matter: without `model` the preset runs its default model,
+  `upscayl-standard-4x`, and the pack records it under the
+  high-fidelity-4x name. Without Upscayl, `--preset ui` still builds.
+
+The pack is optional and off by default. No pack is distributed: you make
+your own from your own game files, and it stays on your machines like the
+game. A dump adds what no archive holds (dump with
+`RECOMP_DEBUG=tex_dump=DIR`). The menus' captions, car descriptions and
+help lines are drawn by the game at run time, so no pack holds them; a
+glyph file redraws them sharp instead, in English and Japanese:
+`./automodellista enhance glyphs` builds `dist/enhance/glyphs/glyphs.xrgl`
+from your game files. Copy it into the `textures` folder beside your
+`config` folder and set `[textures] glyphs = "glyphs.xrgl"` in
+`config/config.toml`. It needs render scale 2 or more and is read at
+start (there is no menu row for it).
+
+```sh
+./automodellista enhance textures inventory --dump DIR   # every texture and its runtime hash
+./automodellista enhance textures build --preset ui      # the menus, the HUD and the text (about 2.6 GB)
+./automodellista enhance textures build --preset all     # and the tracks and cars (about 3.5 GB)
+./automodellista package windows --texture-pack          # or steamos, macos: the pack in the bundle, on
+```
+
+To use a pack you built, put the `.pack` file in a `textures` folder beside
+your `config` folder and pick it on the in-game menu's Pack page, or set
+`[textures] pack` in `config/config.toml` (or `RECOMP_TEXTURES_PACK`). The
+CLI's `docs/texture-pack.md` has the rest.
+
 ## Known issues
 
-- Native Windows is checked only as far as the menus and a whole race
-  on the US speedway; the Steam Deck is.
 - On a wide screen with the HUD mod on, the replay's panels stay in the
   middle 4:3 area.
 - Play past the first races is not checked yet: expect crashes, and

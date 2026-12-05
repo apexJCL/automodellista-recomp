@@ -161,6 +161,9 @@ fingers work at once. Connect a pad and the controls vanish; switch it
 off and they come back. A key on a keyboard hides them too, and touching
 the screen brings them back.
 
+With controller type C (a new player's default, see playing.md's
+Controls) the right trigger is the throttle and the left the brake.
+
 The menu button opens the in-game menu (the controls hide while it is
 open): tap to pick, drag to scroll. With the controls hidden, Back+L3
 held for 0.4 s on a pad opens it as on the other platforms.

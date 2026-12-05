@@ -18,7 +18,30 @@
    "0x00183875",
    "0x001075D0",
    "0x00121EC0",
-   "0x0001C3B0"
+   "0x0001C3B0",
+   "0x000E7360",
+   "0x000D3800",
+   "0x000D13A0",
+   "0x000C25E0",
+   "0x000C24E0",
+   "0x000D1050",
+   "0x000CCD30",
+   "0x000D0F50",
+   "0x000CC350",
+   "0x000D10D0",
+   "0x000D52D0",
+   "0x000D0BD0",
+   "0x000D39B0",
+   "0x000D12A0",
+   "0x000D3A20",
+   "0x000D35F0",
+   "0x000CBFA0",
+   "0x000CC140",
+   "0x000D1080",
+   "0x000B3D60",
+   "0x000DA390",
+   "0x000E8980",
+   "0x000E8880"
   ],
   "signatures": {},
   "st0": [],
@@ -39,7 +62,30 @@
    "0x00183875",
    "0x001075D0",
    "0x00121EC0",
-   "0x0001C3B0"
+   "0x0001C3B0",
+   "0x000E7360",
+   "0x000D3800",
+   "0x000D13A0",
+   "0x000C25E0",
+   "0x000C24E0",
+   "0x000D1050",
+   "0x000CCD30",
+   "0x000D0F50",
+   "0x000CC350",
+   "0x000D10D0",
+   "0x000D52D0",
+   "0x000D0BD0",
+   "0x000D39B0",
+   "0x000D12A0",
+   "0x000D3A20",
+   "0x000D35F0",
+   "0x000CBFA0",
+   "0x000CC140",
+   "0x000D1080",
+   "0x000B3D60",
+   "0x000DA390",
+   "0x000E8980",
+   "0x000E8880"
   ]
  },
  "functions": [
@@ -191,6 +237,213 @@
    "entry": "0x0001C3B0",
    "va": "0x0001C3B0",
    "name": "sub_0001C3B0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000E7360",
+   "va": "0x000E7360",
+   "name": "sub_000E7360",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D3800",
+   "va": "0x000D3800",
+   "name": "sub_000D3800",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D13A0",
+   "va": "0x000D13A0",
+   "name": "sub_000D13A0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000C25E0",
+   "va": "0x000C25E0",
+   "name": "sub_000C25E0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000C24E0",
+   "va": "0x000C24E0",
+   "name": "sub_000C24E0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D1050",
+   "va": "0x000D1050",
+   "name": "sub_000D1050",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000CCD30",
+   "va": "0x000CCD30",
+   "name": "sub_000CCD30",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D0F50",
+   "va": "0x000D0F50",
+   "name": "sub_000D0F50",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000CC350",
+   "va": "0x000CC350",
+   "name": "sub_000CC350",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D10D0",
+   "va": "0x000D10D0",
+   "name": "sub_000D10D0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D52D0",
+   "va": "0x000D52D0",
+   "name": "sub_000D52D0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D0BD0",
+   "va": "0x000D0BD0",
+   "name": "sub_000D0BD0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D39B0",
+   "va": "0x000D39B0",
+   "name": "sub_000D39B0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D12A0",
+   "va": "0x000D12A0",
+   "name": "sub_000D12A0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D3A20",
+   "va": "0x000D3A20",
+   "name": "sub_000D3A20",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D35F0",
+   "va": "0x000D35F0",
+   "name": "sub_000D35F0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000CBFA0",
+   "va": "0x000CBFA0",
+   "name": "sub_000CBFA0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000CC140",
+   "va": "0x000CC140",
+   "name": "sub_000CC140",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000D1080",
+   "va": "0x000D1080",
+   "name": "sub_000D1080",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000B3D60",
+   "va": "0x000B3D60",
+   "name": "sub_000B3D60",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000DA390",
+   "va": "0x000DA390",
+   "name": "sub_000DA390",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000E8980",
+   "va": "0x000E8980",
+   "name": "sub_000E8980",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x000E8880",
+   "va": "0x000E8880",
+   "name": "sub_000E8880",
    "signature": "",
    "ret_pop": 0,
    "x87": false,

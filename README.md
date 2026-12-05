@@ -1,8 +1,8 @@
 # Auto Modellista
 
 *Auto Modellista* is an Xbox racing game. This project turns your own
-copy of the Xbox disc into a game that runs on Windows, a Mac or a Steam
-Deck. No emulator, and no disc in a drive once it is built.
+copy of the Xbox disc into a game that runs on Windows, a Mac, a Linux PC
+or a Steam Deck. No emulator, and no disc in a drive once it is built.
 
 ![A red Viper GTS down the main straight at Suzuka, 16:9 at render scale 3](docs/images/hero.png)
 
@@ -64,34 +64,38 @@ route: [docs/playing.md](docs/playing.md#build-the-game).
 ## Status
 
 **Released and playable.** From the title screen to the race: the menus,
-the course, car and tuning screens, and a race on the grid run with
-sound, at 4:3 or widescreen, and the wizard builds the game for each
-system below. Nobody has played a full season on the port yet: if
-something stops you, [report it](#report-a-bug).
+the course, car and tuning screens, and races on Suzuka and the U.S.
+speedway run with sound, at 4:3 or widescreen. Nobody has played a full
+season on the port yet: if something stops you, [report it](#report-a-bug).
 
-| You play on | Graphics | State |
-|---|---|---|
-| Windows 10 or 11 | Direct3D 11 | Builds; not yet run on native Windows. |
-| Steam Deck, Linux (Proton) | Direct3D 11 (DXVK) | Plays from the title to a race. |
-| Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `automodellista package linux`; boots to the title and the attract movie. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. Not in the wizard yet. |
-| Mac (Apple silicon) | Metal | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
+| You play on | What the wizard builds | Graphics | State |
+|---|---|---|---|
+| Windows 10 or 11 (x86-64) | the Windows wizard: a setup program | Direct3D 11 | Plays from the title to a race; races on Suzuka and the U.S. speedway checked. |
+| Steam Deck, or a Linux PC (Proton) | the Linux wizard: a Steam Deck bundle that adds the game to Steam | Direct3D 11 (DXVK) | Plays from the title to a race. |
+| Mac (Apple silicon) | the Mac wizard: a Mac app (`.dmg`) | Metal | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
+| Steam Deck, or a Linux PC (native, testing) | not in the wizard yet; built by hand | Direct3D 11 over Vulkan (DXVK-native) | Tested by hand on a Steam Deck: plays, with the trigger and pedal mods; details in [docs/playing.md](docs/playing.md#platforms). |
 
-**iPhone and iPad (testing).** You can also build the game for your own
-iPhone or iPad on your own Mac with Xcode, sign it with your own Apple
-account, and play it with touch controls or a game controller. It is
-self-build only: no App Store, TestFlight or app file from this project,
-and the build never leaves your devices. It has been played on an
-iPhone 17 Pro and boots on an iPad Pro (M4).
-[docs/ios.md](docs/ios.md) has the steps.
+**Release 2026.12.1** put the gauge cluster and the menus' TV at the
+screen edges on a wide screen, and reworked the in-game menu.
+**Added after 2026.12.1:** three mods for the controls and the handling,
+all in the [table below](#mods-and-enhancements):
+
+- **The triggers drive:** a new player starts with the right trigger on
+  the throttle and the left on the brake.
+- **Analog pedals** (opt-in): a light press on a trigger gives light
+  throttle or braking.
+- **Handling: JP original** (opt-in): the original Japanese PS2
+  release's handling, and the game becomes *Auto Modellista:
+  International*.
 
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
-- Native Windows is checked only as far as the menus and a whole race
-  on the US speedway; the Steam Deck is.
-- On a wide screen with the HUD mod on, the replay's panels stay in the
-  middle 4:3 area.
 - Play past the first races is not checked yet: expect crashes, and
   report them.
+- On a wide screen with the HUD mod on, the replay's panels stay in the
+  middle 4:3 area.
+- Handling: JP original is checked on pads only; a run on a real
+  steering wheel is still to come.
 
 ## Showcase
 
@@ -113,9 +117,10 @@ Files. Most settings apply at once; Save keeps what you changed.
 ### Mods and enhancements
 
 Every mod is off, or at the Xbox's setting, unless the table says
-otherwise. Open the in-game menu, go to the page in the table and change
-the option; most apply at once, and Save keeps them for the next start.
-The wizard also asks for the render scale before it builds.
+otherwise (the HUD at the screen edges, and the triggers). Open the
+in-game menu, go to the page in the table and change the option; most
+apply at once, and Save keeps them for the next start. The wizard also
+asks for the render scale before it builds.
 
 | Mod | Menu page | What it does | Default |
 |---|---|---|---|
@@ -128,6 +133,9 @@ The wizard also asks for the render scale before it builds.
 | **HUD margin** | Render | Pulls the HUD in from the screen edges on a wide picture (0 to 64). | 0 |
 | **Profile** | Shaders | A shader over the picture: crt-lottes, crt-lottes-fast or crt-hyllian for an old TV's look, fsr to upscale. | Off |
 | **HUD at the screen edges** | Mods | On a wide screen, the race HUD's position, lap times, lap count, course map and gauge cluster (tachometer, gear and speed) move out to the edges, and the menus' TV widens to both edges. | on |
+| **Triggers accelerate and brake** | Mods | A new player starts on the game's controller type C: the right trigger accelerates and the left brakes (from the next start). After 2026.12.1. | on |
+| **Analog pedals** | Mods | Partial throttle and braking from a pad's triggers, as a wheel's pedals; dead zone and response curve. After 2026.12.1. | off |
+| **Handling: JP original** | Mods | The original Japanese PS2 release's handling in place of U.S. Tuned, from the next race; the game is then *Auto Modellista: International*. After 2026.12.1. | off |
 
 #### Render scale
 
@@ -207,6 +215,80 @@ it draws the stock frame.
 
 ![The grid at 16:9 with the HUD in the 4:3 middle, and with the position, times, lap count and course map at the edges](docs/images/pair-hud-edges.png)
 
+#### Triggers accelerate and brake
+
+The Xbox started a new save on controller type A: A accelerates and X
+brakes. The game's own type C, the layout racing
+games use today, was one pick away in its controller settings. With this
+mod on, a player with no save starts on type C: the right trigger
+accelerates, the left brakes, the left stick steers. A save keeps the type
+it chose, so an older save stays on its layout until you pick type C in
+the game's controller settings; a new player's first save stores type C.
+On the keyboard, 3 accelerates and 1 brakes. Mods > Triggers accelerate
+and brake > off keeps new players on type A, from the next start.
+
+The triggers stay on or off, as the game reads a pad: past a quarter of
+their travel is full throttle. For gradual pedals, turn on Analog pedals.
+
+#### Analog pedals
+
+The game reads how far a steering wheel's pedals are pressed, but on a
+pad it turns the accelerator and the brake into switches: past a quarter
+of the travel, the car ramps to full throttle in about a fifth of a
+second. Mods > Analog pedals > on makes the triggers work like a wheel's
+pedals, so a light press gives light throttle or braking. Its page sets
+the dead zone (how far a trigger travels before the pedal moves) and the
+response curve (1 is linear; higher gives finer control early in the
+travel).
+
+It needs the triggers on the throttle and the brake (controller type C,
+above). A keyboard key, or a button that is only on or off,
+drives exactly as without the mod, and replays and ghosts show the lap as
+you drove it.
+
+#### Handling: JP original
+
+The Xbox release drives with the "U.S. Tuned" physics of the U.S. PS2
+release. The original Japanese PS2 release handles differently: more
+grip through fast corners, less steering lock at speed, a slower
+steering wheel on the d-pad, a smaller weight transfer and its own tyre,
+brake and engine numbers. Mods > Handling: JP original > on brings that
+handling to the Xbox game, with its cars and courses. It takes effect at
+the next race, and off, the game is unchanged.
+
+- **What it ports:** the JP release's car dynamics, tyre grip, weight
+  transfer, brakes, engine and rev control, and steering, each car's JP
+  engine and gearing data, and the JP stock tyres and brakes. The nine
+  cars new on the Xbox run it on their own Xbox data. Computer drivers
+  keep the Xbox's driving.
+- **You need only the Xbox game:** the JP handling tables come with the
+  port. If you own the JP disc, its executable is an optional
+  cross-check of those tables ([docs/playing.md](docs/playing.md#jp-handling-opt-in)
+  has the steps); the mod runs on its own tables either way.
+- **How close it is:** measured against the JP disc, the DC5 runs 0 to
+  100 km/h in 2.92 s, as on the disc; a lane change takes 16.0 to 16.6 m
+  against the disc's 16.1 to 16.6 m; and lap times on Suzuka with three cars
+  come within 1% of the disc's.
+- **The left stick** steers as the PS2 stick did: nothing in the first
+  third of its tilt, then evenly to full lock, and its whole tilt counts,
+  so a diagonal steers further than sideways alone. The mod's page (Mods
+  > Handling: JP original, A) changes that live, even mid-race: Stick
+  steering picks ps2 (the default), xbox (the Xbox game's own curve) or
+  custom, with your own stick dead zone, response curve and full-lock
+  point. The d-pad steers the same either way.
+- **Records:** while it is on, time attack records go to a separate JP
+  set, so the game's save keeps the U.S. Tuned times and the two never
+  mix.
+- **System link races always run U.S. Tuned:** both consoles must drive
+  the same physics, and a message says so when such a race starts.
+- **Auto Modellista: International:** while it is on, the title logo
+  reads "international" where it read "U.S.-tuned" (redrawn from your own
+  game's logo), the title call says "Auto Modellista!" without "U.S.
+  tuned", and the window and the menu carry the name. The opening movie's
+  last shot still shows the U.S.-tuned logo.
+
+![The title screen with the mod off, the Xbox's U.S.-tuned logo, and on, the international logo](docs/images/pair-jp-handling.png)
+
 ## Build requirements and common gotchas
 
 - About 15 GB free for the build, plus room for the installer.
@@ -229,7 +311,7 @@ The rest: [docs/playing.md](docs/playing.md#troubleshooting).
 ## Report a bug
 
 [Open a bug report](https://github.com/apexJCL/automodellista-recomp/issues/new?template=bug_report.yml):
-the form asks for what we need (your game version, the build version, where
+the form asks for what I need (your game version, the build version, where
 you play, your settings and the logs). Never attach game files, a disc
 image, a save or a built bundle. Problems with the wizard or the `./automodellista`
 commands themselves go to
@@ -240,7 +322,6 @@ commands themselves go to
 | Document | For |
 |---|---|
 | [docs/playing.md](docs/playing.md) | building by hand, installing, the options, the in-game menu, known issues, troubleshooting |
-| [docs/ios.md](docs/ios.md) | building for your own iPhone or iPad, copying the game files, saves there |
 | [docs/developers.md](docs/developers.md) | how the port works, building from source, the toolchain and its pins, contributing |
 | [CHANGELOG.md](CHANGELOG.md) | what changed for players in each release |
 

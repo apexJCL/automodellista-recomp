@@ -1,0 +1,42 @@
+# The Xbox Auto Modellista from boot to the Time Attack grid, for
+# scripts/am_drive.py (openspec change am-jp-handling, design D7): US Dirt Track,
+# Honda Integra Type R (DC5), style normal, the first colour, AT, no tuning.
+# Flip-timed; each press waits well past its screen. The save dir must hold
+# a save: the boot asks to load it (the A at f2700) and says it is loaded
+# (the A at f3700). The run: RECOMP_PAD_SCRIPT=@this, RECOMP_PAD_LIVE=<file>,
+# RECOMP_TRACE=jp_tel, then `am_drive.py log` drives from the grid.
+f600:start:6
+f1200:start:6
+f1800:start:6
+f2700:a:6
+f3700:a:6
+# main menu (arcade) > arcade
+f4300:a:6
+# single race > time attack
+f4900:down:6
+f4980:down:6
+f5060:a:6
+f5800:down:6
+f5860:down:6
+f5920:down:6
+f5980:down:6
+f6040:down:6
+# course US dirt track (stage 2), BGM
+f6100:a:6
+f6700:a:6
+# maker list from Dodge: down 4 to Honda
+f7300:down:6
+f7380:down:6
+f7460:down:6
+f7540:down:6
+f7620:a:6
+# NSX > S2000 > Integra DC5
+f8300:down:6
+f8380:down:6
+f8500:a:6
+# style normal, colour, AT, next, go race
+f9100:a:6
+f9600:a:6
+f10100:a:6
+f10600:a:6
+f11100:a:6

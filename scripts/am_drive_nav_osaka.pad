@@ -1,0 +1,38 @@
+# The Xbox Auto Modellista from boot to the Time Attack grid, for
+# scripts/am_drive.py (openspec change am-jp-handling, design D7): Osaka Hi.Way,
+# Honda Integra Type R (DC5), style normal, the first colour, AT, no tuning.
+# Flip-timed; each press waits well past its screen. The save dir must hold
+# a save: the boot asks to load it (the A at f2700) and says it is loaded
+# (the A at f3700). The run: RECOMP_PAD_SCRIPT=@this, RECOMP_PAD_LIVE=<file>,
+# RECOMP_TRACE=jp_tel, then `am_drive.py log` drives from the grid.
+f600:start:6
+f1200:start:6
+f1800:start:6
+f2700:a:6
+f3700:a:6
+# main menu (arcade) > arcade
+f4300:a:6
+# single race > time attack
+f4900:down:6
+f4980:down:6
+f5060:a:6
+f5800:down:6
+# course osaka hi.way (stage 11), BGM
+f5860:a:6
+f6460:a:6
+# maker list from Dodge: down 4 to Honda
+f7060:down:6
+f7140:down:6
+f7220:down:6
+f7300:down:6
+f7380:a:6
+# NSX > S2000 > Integra DC5
+f8060:down:6
+f8140:down:6
+f8260:a:6
+# style normal, colour, AT, next, go race
+f8860:a:6
+f9360:a:6
+f9860:a:6
+f10360:a:6
+f10860:a:6

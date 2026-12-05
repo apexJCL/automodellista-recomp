@@ -9,6 +9,126 @@ and builds the wizard from game.toml's `[wizard]` table.
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-04
+
+**Auto Modellista: International: three opt-in extras, the Japanese PS2
+handling, analog pedals on the triggers, and sharp menus at high render
+scales from a texture pack and run-time text built from your own game
+files. New players now start with the triggers on accelerate and
+brake.**
+
+### Added
+
+- **JP handling (opt-in).** Mods > Handling: JP original runs the original
+  Japanese PS2 release's handling (SLPM-65124) in place of the Xbox's
+  U.S. Tuned physics: its tyre grip, dynamics, weight transfer, brakes,
+  engine and steering, on its tables, which come with the game. You need
+  only the Xbox game; your own JP disc's executable is an optional
+  cross-check (`scripts/am_jp_import.py`). From the next race; off by
+  default, and off the game is unchanged.
+  - Every car drives on JP physics, the Xbox-only cars on their own data,
+    with the JP stock parts; the computer drivers keep the Xbox's driving.
+  - JP time attack records go to `jp/jp_records` in the data folder,
+    never into the game's save.
+  - System link races always run U.S. Tuned.
+  - The left stick steers on the PS2 stick's curve, so a part tilt turns
+    the wheels as far as on the JP disc; the d-pad is unchanged. As on the
+    PS2, the stick's whole tilt counts, so a diagonal steers further.
+  - Stick settings on the mod's page, live: the PS2's response (the
+    default), the Xbox game's, or your own dead zone, response curve and
+    tilt for full lock.
+  - Measured against the JP disc in PCSX2 on Suzuka with three cars:
+    acceleration, top speeds and lap times within 1%, cornering speed
+    within 3%, the step steer's radius within the JP disc's spread; stops
+    are a few percent short. Wheels are read linearly; a real-wheel check
+    is still to come.
+  - While it is on, the game is **Auto Modellista: International**: the
+    title logo reads "international" where it read "U.S.-tuned" (drawn
+    from your own game's logo, on Metal and D3D11), the title call says
+    "Auto Modellista!" without "U.S. tuned", and the window and the
+    menu are named so. The rest of the intro is unchanged.
+- **Analog pedals (opt-in).** Mods > Analog pedals makes a pad's
+  triggers work like a wheel's pedals: a light press gives light throttle
+  or braking, with a dead zone and a response curve on the mod's page.
+  It needs the triggers on accelerate and brake (controller type C, below).
+  A key, a touch pedal or an on/off button drives as before, and replays
+  and ghosts show the lap as driven. Off by default.
+- **Texture pack (opt-in).** Build an upscaled texture pack from your own
+  game files with `./automodellista enhance textures build` (the CLI reads
+  the textures straight from the game's archives) and pick it on the
+  menu's Pack page. The HUD and the font go through xBR at 4x, the menu
+  art with text through xBR at 2x, and the tracks and cars through
+  Upscayl's high-fidelity-4x model, then sharpened. No pack is
+  distributed, and without one the game is unchanged. `docs/playing.md`
+  has the steps.
+- **Run-time text at the render scale (opt-in).** The menus' captions,
+  the car descriptions and the help lines, which the game draws as it
+  runs and no texture pack can hold, are redrawn sharp at render scale 2
+  or more, in English and Japanese, in the game's own colours. Build the
+  glyph file from your own game files with
+  `./automodellista enhance glyphs` (it fetches the open-licensed BIZ
+  UDGothic font once) and set `[textures] glyphs`; `docs/playing.md` has
+  the steps. Metal and D3D11; off by default, and off the game is
+  unchanged.
+
+### Changed
+
+- **Controls:** a player with no save starts on the game's controller
+  type C: the right trigger accelerates and the left brakes (the Xbox
+  started on type A, A and X). A save keeps the type it chose. The
+  triggers are on/off, as the game reads a pad. `mods."triggers.enable" =
+  "off"` keeps type A for new players.
+
+### Fixed
+
+- **Linux and Steam Deck (native):** a race at start that could lose the
+  game's RAM mirrors is closed.
+- **A missing GPU backend** (D3D11 on a Mac without DXVK-native, for
+  instance) now falls back to the CPU renderer with one log line instead
+  of failing to start.
+
+### For developers
+
+- `game.toml` has an `[enhance.textures]` table: the AFS archives, the
+  `lz16w` codec and the `offsets` split the CLI reads the textures with,
+  and the font, text, ui and world classes by file name (openspec change
+  `texture-pack`). `config/enhance-textures.toml` holds each class's
+  scale, upscaler and mips.
+- `RECOMP_AM_JP_HANDLING`, `RECOMP_AM_JP_ELF`, the stick settings'
+  `RECOMP_AM_JP_STICK*` rows and the `jp_tel` trace (`docs/env.md`);
+  `scripts/am_jp_bundle.py` makes the bundled tables from SLPM_651.24,
+  and the unit vectors check every port bit for bit against the JP MIPS
+  code.
+- `RECOMP_TRIGGERS` (`mods."triggers.enable"`; off when built in, on in
+  `packaging/config.default.toml`), and `RECOMP_PEDALS`,
+  `RECOMP_PEDALS_DEAD_ZONE` and `RECOMP_PEDALS_CURVE` (`docs/env.md`).
+- `game.toml` has an `[enhance.glyphs]` table for `xbr enhance glyphs`:
+  the glyph-cache page's layout (256x256 P8, 22x22 cells, 2-bit 20x20
+  glyphs) and the two glyph sets, the UTF-8 one (`cleb1020.bin`) and the
+  Shift-JIS one (`s20rm04.bin`), with the stock metrics the redrawn glyphs
+  match (openspec change `am-runtime-text`). `RECOMP_TEXTURES_GLYPHS`,
+  the `glyphs` trace and `RECOMP_SYSTEM_LANGUAGE` are in `docs/env.md`.
+- Texture packs and the glyph file do not apply on the toolkit's OpenGL ES
+  backend. That backend is the toolkit's Android path, and Android is not
+  an Auto Modellista target; every Auto Modellista platform draws on
+  D3D11 or Metal.
+- **Pins:** xboxrecomp-cli v0.27.0 and toolkit blinx2-v0.17.4, up from
+  v0.25.0 and blinx2-v0.17.2 (2026.12.1).
+  - blinx2-v0.17.3 brought mod API v13 (host images, and file reads that
+    follow a mod's state), which the "International" title logo needs.
+  - blinx2-v0.17.4 brings mod API v14 (the mods build against it; none
+    needs its additions yet) and a fix to how the recompiler lifts
+    `rep stos`: fills are range-checked, and `rep stosd` and `rep stosw`
+    no longer reload their registers for every element. The generated
+    code regenerates with it. Merged draw batches also stay merged across
+    state writes that return to the same state, so frames take fewer
+    draw calls.
+  - CLI v0.26.0 reads the textures straight from the AFS archives and
+    their TIM2 images, and builds the glyph pages; both features above
+    need it. v0.27.0 adds level-0 keys to the packs it builds, which the
+    toolkit looks up after an exact miss. I have not measured them on
+    Auto Modellista: my pack check got no level-0 hits.
+
 ## [2026.12.1] - 2026-12-03
 
 **Auto Modellista is released: the first full release, with the gauge

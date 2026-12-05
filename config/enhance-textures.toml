@@ -1,0 +1,58 @@
+# The tracked half of this game's texture-pack config: names, numbers and
+# hashes only (xboxrecomp-cli docs/texture-pack.md). The machine's own half,
+# paths to any upscaler you installed, is enhance-textures.local.toml, never
+# tracked.
+#
+# Auto Modellista's treatment (openspec change texture-pack, design D7, D10
+# and D11): the HUD and the font page through xBR at 4x, which keeps the
+# outlined digits' strokes square where the model softens them, and the
+# menu art with text through xBR at 2x, which keeps the pack near 2.6 GB
+# (the user, 2026-12-04). `guest` mips: at render scale 2 the game draws
+# the 4x ones at half their size, and each level halves the scale so the
+# texel edges stay on the guest's. The world goes through Upscayl's
+# high-fidelity-4x, which keeps the plain track walls plain where the
+# sharper models draw outlines on them, then an unsharp mask against its
+# softness (the user, 2026-12-03). Render scale 2: a game played at 2x.
+schema = 1
+render_scale = 2
+
+[class.ui]
+scale = 4
+upscaler = "xbr"
+mips = "guest"
+
+[class.text]
+scale = 2
+upscaler = "xbr"
+mips = "guest"
+
+# xbr by name: the CLI's font default fits a typeface when one is installed.
+[class.font]
+scale = 4
+upscaler = "xbr"
+mips = "guest"
+
+[class.world]
+upscaler = "high-fidelity-4x"
+sharpen = { radius = 1, amount = 0.75 }
+
+# Upscayl's upscayl-bin with its high-fidelity-4x model, at the model's own
+# 4x and shrunk to 2x by the build. The tool's path, and the model's name,
+# are this machine's: enhance-textures.local.toml, e.g.
+#   [upscaler.high-fidelity-4x]
+#   path = "/Applications/Upscayl.app/Contents/Resources/bin/upscayl-bin"
+#   model = "high-fidelity-4x"
+[upscaler.high-fidelity-4x]
+preset = "upscayl-bin"
+scales = [4]
+
+# Car bodies, wheels and the shared car parts are UV islands, never tiled:
+# a wrapped pad would bleed one island's far edge into another.
+[rule."*/car[0-9]*.bin/*"]
+edges = "clamp"
+
+[rule."*/car_ch_wheel.bin/*"]
+edges = "clamp"
+
+[rule."*/car_com.bin/*"]
+edges = "clamp"
