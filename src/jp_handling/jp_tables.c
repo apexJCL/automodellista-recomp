@@ -139,12 +139,14 @@ static int elf_status_at(const struct elf *e, uint32_t va, uint32_t size)
     for (i = 0; i < e->symn; i++) {
         const uint8_t *s = e->d + e->symoff + 16u * i;
         uint32_t nm = u32(s);
-        const char *name;
+        const char *name, *z;
         size_t ln;
         if ((s[12] & 0xF) != 1 || u32(s + 4) != va || u32(s + 8) != size || nm >= e->strn)
             continue;
         name = (const char *)e->d + e->stroff + nm;
-        ln = strnlen(name, e->strn - nm);
+        /* memchr, not strnlen: glibc hides strnlen under plain -std=c11. */
+        z = memchr(name, 0, e->strn - nm);
+        ln = z ? (size_t)(z - name) : e->strn - nm;
         if (ln >= 7 && ln < e->strn - nm && !memcmp(name + ln - 7, "_status", 7))
             return 1;
     }

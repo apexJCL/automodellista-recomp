@@ -256,7 +256,9 @@ static float text_edge(float u, float v)
     a = g > 0 ? g - 1 : 0;
     b = g < (int)TEXT_N - 1 ? g + 2 : (int)TEXT_N;
     for (i = s_gseg[a]; i < s_gseg[b]; i++) {
-        float qx, qy, e = seg_dist(&s_seg[i], x, y, &qx, &qy);
+        /* Set before the call: gcc cannot see that a cut end's 1e9 never
+         * wins, and warns under gcc -O2 -Werror. */
+        float qx = 0, qy = 0, e = seg_dist(&s_seg[i], x, y, &qx, &qy);
         if (e < d) {
             d = e;
             ex = qx;
