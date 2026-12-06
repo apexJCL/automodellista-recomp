@@ -159,6 +159,20 @@ status = "released"
 # listed on its own; [package] targets (what gets packaged) stays apart.
 targets = ["Windows", "macOS", "Linux"]
 
+# The DecompBuddy listing (.decompbuddy.json at the public repo's root,
+# written by every export): the README's pitch and its hero shot.
+[public.decompbuddy]
+description = """\
+Auto Modellista, Capcom's cel-shaded Xbox racer, as a native program for \
+Windows and Apple silicon Macs, and on the Steam Deck through Proton, \
+built from your own disc by static recompilation, with no disc in a drive once it is built. The \
+menus, the car and tuning screens and races run with sound. On top: \
+widescreen with the gauges and menus at the screen edges, up to 4x \
+render scale, triggers on throttle and brake, optional analog pedals, an \
+optional port of the Japanese release's handling, CRT shaders and FSR, \
+and an in-game menu."""
+art = "docs/images/hero.png"
+
 # The player build wizard (the CLI's docs/wizard.md): a windowed program
 # that clones this repo at the release tag, checks the host, asks for the
 # dump, a target and these options, and runs package. `./automodellista
@@ -174,6 +188,17 @@ targets = ["windows", "steamos", "macos"]
 # No [[wizard.fetch]] entries: the clone carries everything else the build
 # needs, and the CLI fetches the toolkit, llvm-mingw and NSIS itself by
 # the pins in [cli], [toolkit] and its setup-pins.json.
+
+# The RecompLauncher setup screen (recomplauncher.json in each wizard
+# archive). The dumps are Redump's, read from each disc's page on
+# 2026-12-04; a copy that matches none still builds.
+[wizard.launcher]
+
+# https://redump.org/disc/54231/
+[[wizard.launcher.dumps]]
+name = "Auto Modellista (USA, Japan)"
+size = 7825162240
+crc32 = "d5b510ed"
 
 # The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
 # Credits): this repo is mine, listed first, before the CLI's repos.

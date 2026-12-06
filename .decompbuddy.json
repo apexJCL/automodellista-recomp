@@ -1,5 +1,6 @@
 {
   "title": "Auto Modellista",
-  "description": "A native port of Auto Modellista (original Xbox) for Windows, the Steam Deck and macOS, made by static recompilation.",
+  "description": "Auto Modellista, Capcom's cel-shaded Xbox racer, as a native program for Windows and Apple silicon Macs, and on the Steam Deck through Proton, built from your own disc by static recompilation, with no disc in a drive once it is built. The menus, the car and tuning screens and races run with sound. On top: widescreen with the gauges and menus at the screen edges, up to 4x render scale, triggers on throttle and brake, optional analog pedals, an optional port of the Japanese release's handling, CRT shaders and FSR, and an in-game menu.",
+  "art": "docs/images/hero.png",
   "install_notes": "Download the Auto Modellista build wizard for your system from the releases page and run it. It builds the game on your computer from your own Auto Modellista disc: an Xbox disc image (.iso) or its extracted folder. No game files are included or downloaded: you need your own copy."
 }

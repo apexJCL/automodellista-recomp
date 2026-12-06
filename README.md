@@ -1,10 +1,46 @@
 # Auto Modellista
 
-*Auto Modellista* is an Xbox racing game. This project turns your own
-copy of the Xbox disc into a game that runs on Windows, a Mac, a Linux PC
-or a Steam Deck. No emulator, and no disc in a drive once it is built.
+<!-- xbr:badges -->
+[![Release](https://img.shields.io/github/v/release/apexJCL/automodellista-recomp)](https://github.com/apexJCL/automodellista-recomp/releases/latest) ![Windows](https://img.shields.io/badge/Windows-x64-0078D6) ![macOS](https://img.shields.io/badge/macOS-Apple%20silicon-000000?logo=apple) ![Linux](https://img.shields.io/badge/Linux-testing-FCC624?logo=linux&logoColor=black) ![Steam Deck](https://img.shields.io/badge/Steam%20Deck-Proton-1A9FFF?logo=steamdeck)
+<!-- /xbr:badges -->
 
-![A red Viper GTS down the main straight at Suzuka, 16:9 at render scale 3](docs/images/hero.png)
+![A red Viper GTS at 125 km/h down the main straight at Suzuka in Time Attack, the lap times at the left edge and the gauge cluster at the right, 16:9 at render scale 3 with the texture pack](docs/images/hero.png)
+
+Capcom's cel-shaded racer, recompiled from the Xbox disc into a game for
+Windows, a Mac, the Steam Deck and Linux. You build it from your own
+copy, and it plays from the title screen to the race.
+
+## Highlights
+
+- **Auto Modellista: International.** The Xbox release's U.S. Tuned cars
+  and courses with the original Japanese PS2 release's handling, one
+  switch in the in-game menu. Measured against the JP disc in PCSX2 on
+  Suzuka, lap times come within 1%. [More](#handling-jp-original)
+- **Windows, macOS, Steam Deck and Linux.** Not an emulator: the game's
+  code is recompiled into a native program (only the Xbox audio chip is
+  emulated). A wizard builds it from your own disc. The Steam Deck and
+  Linux PCs run the Windows build under Proton; a native Linux build is
+  in testing. [Get started](#get-started)
+- **Widescreen with the HUD at the screen edges.** 16:9, 16:10 or 21:9
+  show more of the track, and the gauges, times, lap count and course map
+  move out to the edges. [More](#hud-at-the-screen-edges)
+- **Render scale, anisotropic filtering and CRT shaders.** Up to 4 times
+  the Xbox's 640x480, filtering up to 16x, and crt-lottes, crt-hyllian or
+  fsr over the picture. [More](#render-scale)
+- **An upscaled texture pack and redrawn menu text.** You build both from
+  your own game files: the HUD, the menus, the tracks and the cars
+  upscaled, and the menus' text redrawn sharp. [More](#texture-pack-and-menu-text)
+- **Analog throttle and brake on the triggers.** New players start with
+  the triggers on accelerate and brake, and Analog pedals makes a light
+  press give light throttle. [More](#analog-pedals)
+- **An in-game menu.** F10, or Back+L3 held on a pad, opens every option
+  over the running game; most apply at once. [More](#the-in-game-menu)
+
+## Get started
+
+You need your own copy of the game: there is no game data or game code
+in this repository or its releases. Everything the builder makes from it
+stays on your machines.
 
 <!-- xbr:readme:download -->
 > [!TIP]
@@ -18,9 +54,6 @@ or a Steam Deck. No emulator, and no disc in a drive once it is built.
 > | Mac (Apple silicon) | `automodellista-wizard-<version>-macos-arm64.zip` |
 > | Steam Deck or Linux PC | `automodellista-wizard-<version>-linux-x64.tar.gz` |
 <!-- /xbr:readme:download -->
-
-**No game is included.** You need your own copy of Auto Modellista; everything the
-builder makes from it stays on your machines.
 
 <!-- xbr:readme:release -->
 > [!IMPORTANT]
@@ -75,18 +108,11 @@ season on the port yet: if something stops you, [report it](#report-a-bug).
 | Mac (Apple silicon) | the Mac wizard: a Mac app (`.dmg`) | Metal | Plays from the title to a race, built from source; the Mac app is not tried by hand yet. |
 | Steam Deck, or a Linux PC (native, testing) | not in the wizard yet; built by hand | Direct3D 11 over Vulkan (DXVK-native) | Tested by hand on a Steam Deck: plays, with the trigger and pedal mods; details in [docs/playing.md](docs/playing.md#platforms). |
 
-**Release 2026.12.1** put the gauge cluster and the menus' TV at the
-screen edges on a wide screen, and reworked the in-game menu.
-**Added after 2026.12.1:** three mods for the controls and the handling,
-all in the [table below](#mods-and-enhancements):
-
-- **The triggers drive:** a new player starts with the right trigger on
-  the throttle and the left on the brake.
-- **Analog pedals** (opt-in): a light press on a trigger gives light
-  throttle or braking.
-- **Handling: JP original** (opt-in): the original Japanese PS2
-  release's handling, and the game becomes *Auto Modellista:
-  International*.
+**Release 2026.12.2** added the texture pack and the redrawn menu text,
+the triggers on the throttle and the brake for new players, Analog
+pedals, and Handling: JP original. 2026.12.1 put the gauge cluster and
+the menus' TV at the screen edges on a wide screen. Every change:
+[CHANGELOG.md](CHANGELOG.md).
 
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
@@ -97,22 +123,17 @@ Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 - Handling: JP original is checked on pads only; a run on a real
   steering wheel is still to come.
 
-## Showcase
-
-![The Viper on the grid at Suzuka, smoke from its rear tyres, the race clock already running](docs/images/still-grid.png)
-
-![Second gear off the line, past the BATTLAX boards](docs/images/still-launch.png)
-
-![192 km/h toward the first corner, speed lines across the sky](docs/images/still-speed.png)
+## Features in detail
 
 ### The in-game menu
 
 F10 on the keyboard (Guide+A, or Back+L3 held on a pad) opens a menu over
-the game while it keeps running. Its pages: Render (scale, aspect,
-filtering), Shaders, Audio (volume), Mods, Stats, Controls, Saves and
-Files. Most settings apply at once; Save keeps what you changed.
+the game while it keeps running. Its pages include Render (scale,
+aspect, filtering), Shaders, Pack (the texture pack), Audio (volume),
+Mods, Stats, Controls, Saves and Files. Most settings apply at once; Save
+keeps what you changed.
 
-![The in-game menu's Render page over the race at 16:9](docs/images/menu.png)
+![The in-game menu's Render page over a Time Attack run at Suzuka, 16:9](docs/images/menu.png)
 
 ### Mods and enhancements
 
@@ -132,40 +153,41 @@ asks for the render scale before it builds.
 | **Scaling filter** | Render | How the picture is stretched to the window: nearest is crisp, linear smooth, integer whole multiples only. | nearest |
 | **HUD margin** | Render | Pulls the HUD in from the screen edges on a wide picture (0 to 64). | 0 |
 | **Profile** | Shaders | A shader over the picture: crt-lottes, crt-lottes-fast or crt-hyllian for an old TV's look, fsr to upscale. | Off |
+| **Texture pack** | Pack | Larger textures for the HUD, the menus, the tracks and the cars, from a pack you build from your own game files. | none |
 | **HUD at the screen edges** | Mods | On a wide screen, the race HUD's position, lap times, lap count, course map and gauge cluster (tachometer, gear and speed) move out to the edges, and the menus' TV widens to both edges. | on |
-| **Triggers accelerate and brake** | Mods | A new player starts on the game's controller type C: the right trigger accelerates and the left brakes (from the next start). After 2026.12.1. | on |
-| **Analog pedals** | Mods | Partial throttle and braking from a pad's triggers, as a wheel's pedals; dead zone and response curve. After 2026.12.1. | off |
-| **Handling: JP original** | Mods | The original Japanese PS2 release's handling in place of U.S. Tuned, from the next race; the game is then *Auto Modellista: International*. After 2026.12.1. | off |
+| **Triggers accelerate and brake** | Mods | A new player starts on the game's controller type C: the right trigger accelerates and the left brakes (from the next start). | on |
+| **Analog pedals** | Mods | Partial throttle and braking from a pad's triggers, as a wheel's pedals; dead zone and response curve. | off |
+| **Handling: JP original** | Mods | The original Japanese PS2 release's handling in place of U.S. Tuned, from the next race; the game is then *Auto Modellista: International*. | off |
 
-#### Render scale
+### Render scale
 
 The Xbox drew every game at 640x480. Render scale 3 draws the 3D at
 1920x1440; Render > Render scale changes it while you play.
 
 ![The Viper and the rev counter at render scale 1, as on the Xbox, and at render scale 3: the jagged edges on the car body and the road lines go smooth](docs/images/pair-scale.png)
 
-#### Aspect ratio
+### Aspect ratio
 
 Render > Aspect ratio > 16:9 keeps the game's height of view and shows
 more at the sides; it takes effect at the next start.
 
-![The straight at 4:3 and at 16:9, where the wider view shows more of the track at both sides](docs/images/pair-aspect.png)
+![The main straight at 4:3 and at 16:9, where the wider view shows more of the track at both sides and the HUD moves out to the edges](docs/images/pair-aspect.png)
 
-#### Anisotropic filtering
+### Anisotropic filtering
 
 Render > Anisotropic filtering > 16 keeps a texture sharp where it runs
 away from the camera, as a road or a floor does.
 
 ![The grid's road markings at render scale 3 with anisotropic filtering 0, as on the Xbox, and 16: the far road markings and skid marks stay sharp instead of fading into blur](docs/images/pair-aniso.png)
 
-#### Overscan crop
+### Overscan crop
 
 A still shows only a zoom. Its origin: a TV of the time hid a band around
 the picture, so console games kept their HUD away from the border, and
 some left junk there. Overscan crop cuts that band and fills the window
 with the rest. It works at 4:3 only.
 
-#### 2D on guest grid
+### 2D on guest grid
 
 Above render scale 1 the 3D gets sharper, but 2D art made of tiles (menus,
 the HUD, fonts) can show thin seams where the tiles meet, because each tile
@@ -177,7 +199,7 @@ sprites with no tiled edges, so at render scale 3 they look the same with
 the option off and on. The option is there for games whose 2D art is built
 from tiles that open seams at higher scales.*
 
-#### Scaling filter
+### Scaling filter
 
 The Xbox drew for a TV; a window is larger, so the picture is stretched to
 fit. Nearest keeps every pixel sharp, linear blends them for a softer
@@ -186,25 +208,25 @@ every pixel is the same size.
 
 ![The grid at Suzuka stretched to a full screen with the nearest filter, as on the Xbox, and a second later with linear](docs/images/pair-filter.png)
 
-#### HUD margin
+### HUD margin
 
 With HUD at the screen edges on a wide picture, the HUD sits at the very
 edge of the screen. HUD margin pulls it back in, in steps of 4 of the
 Xbox's pixels, for a TV that crops its border or for a picture that reads
 better nearer the middle.
 
-![The grid at 16:9 with HUD margin 0, and with 32, the position and the lap count pulled in from the edges](docs/images/pair-hud-margin.png)
+![The main straight at 16:9 with HUD margin 0, and with 32, the lap times and the lap count pulled in from the edges](docs/images/pair-hud-margin.png)
 
-#### Profile
+### Profile
 
 Shaders > Profile > crt-lottes draws the picture like an old TV, with
 scanlines and a shadow mask; crt-hyllian is another look, and fsr is
-AMD's upscaler instead. The Shaders page tunes each one, and saves a chain of them as a
-profile of your own.
+AMD's upscaler instead. The Shaders page tunes each one, and saves a
+chain of them as a profile of your own.
 
 ![The grid without a shader and with crt-lottes: scanlines and a shadow mask over the whole picture](docs/images/pair-crt.png)
 
-#### HUD at the screen edges
+### HUD at the screen edges
 
 The game placed its race HUD for a 4:3 TV. On a wide screen, Mods > HUD
 at the screen edges moves the position, the lap times, the lap count, the
@@ -213,9 +235,9 @@ out to the edges, and widens the menus' TV to both edges with its rounded
 corners kept. It does nothing at 4:3, and is on by default because at 4:3
 it draws the stock frame.
 
-![The grid at 16:9 with the HUD in the 4:3 middle, and with the position, times, lap count and course map at the edges](docs/images/pair-hud-edges.png)
+![The main straight at Suzuka at 16:9 with the HUD in the 4:3 middle, and with the lap times, lap count, course map and gauge cluster out at the edges](docs/images/pair-hud-edges.png)
 
-#### Triggers accelerate and brake
+### Triggers accelerate and brake
 
 The Xbox started a new save on controller type A: A accelerates and X
 brakes. The game's own type C, the layout racing
@@ -230,7 +252,7 @@ and brake > off keeps new players on type A, from the next start.
 The triggers stay on or off, as the game reads a pad: past a quarter of
 their travel is full throttle. For gradual pedals, turn on Analog pedals.
 
-#### Analog pedals
+### Analog pedals
 
 The game reads how far a steering wheel's pedals are pressed, but on a
 pad it turns the accelerator and the brake into switches: past a quarter
@@ -246,7 +268,7 @@ above). A keyboard key, or a button that is only on or off,
 drives exactly as without the mod, and replays and ghosts show the lap as
 you drove it.
 
-#### Handling: JP original
+### Handling: JP original
 
 The Xbox release drives with the "U.S. Tuned" physics of the U.S. PS2
 release. The original Japanese PS2 release handles differently: more
@@ -255,6 +277,8 @@ steering wheel on the d-pad, a smaller weight transfer and its own tyre,
 brake and engine numbers. Mods > Handling: JP original > on brings that
 handling to the Xbox game, with its cars and courses. It takes effect at
 the next race, and off, the game is unchanged.
+
+![The in-game menu's Mods page with Handling: JP original picked, below the HUD, trigger and pedal mods](docs/images/menu-mods.png)
 
 - **What it ports:** the JP release's car dynamics, tyre grip, weight
   transfer, brakes, engine and rev control, and steering, each car's JP
@@ -271,8 +295,8 @@ the next race, and off, the game is unchanged.
   come within 1% of the disc's.
 - **The left stick** steers as the PS2 stick did: nothing in the first
   third of its tilt, then evenly to full lock, and its whole tilt counts,
-  so a diagonal steers further than sideways alone. The mod's page (Mods
-  > Handling: JP original, A) changes that live, even mid-race: Stick
+  so a diagonal steers further than sideways alone. The mod's page
+  (Mods > Handling: JP original, A) changes that live, even mid-race: Stick
   steering picks ps2 (the default), xbox (the Xbox game's own curve) or
   custom, with your own stick dead zone, response curve and full-lock
   point. The d-pad steers the same either way.
@@ -288,6 +312,31 @@ the next race, and off, the game is unchanged.
   last shot still shows the U.S.-tuned logo.
 
 ![The title screen with the mod off, the Xbox's U.S.-tuned logo, and on, the international logo](docs/images/pair-jp-handling.png)
+
+### Texture pack and menu text
+
+At render scale 2 or more the 3D is sharp, but the textures are still the
+game's own, stretched. A texture pack replaces them with larger ones: the
+HUD, the gauges and the font through xBR at 4x, the menu art at 2x, and
+the tracks and cars through Upscayl. The menus' captions and help lines
+are drawn at run time, so a glyph file redraws them sharp instead. You
+build both from your own game files with `./automodellista enhance`; no
+pack is distributed, and it stays on your machines like the game. Pick
+the pack on the menu's Pack page. The steps:
+[docs/playing.md](docs/playing.md#texture-pack).
+
+![The gauge cluster at render scale 3 without the pack, its digits and dial stretched from the Xbox's pixels, and with the pack, the same art redrawn at 4x](docs/images/pair-texpack.png)
+
+### Showcase
+
+Time Attack at Suzuka, 16:9 at render scale 3, with a texture pack built
+from the game's own files.
+
+![The Viper on the start line at Suzuka as the countdown reaches 1, the lap times at the left edge and the gauge cluster at the right](docs/images/still-grid.png)
+
+![Second gear off the line at 48 km/h, toward the auto modellista bridge over the main straight](docs/images/still-launch.png)
+
+![166 km/h in fourth into the first corner, speed lines across the sky and the Ferris wheel ahead](docs/images/still-speed.png)
 
 ## Build requirements and common gotchas
 
@@ -334,11 +383,11 @@ This repository contains **no game data and no game code**: no game files,
 assets or saves, and no lifted (recompiled) game code. `src/recomp/gen/` is
 generated on your machine by the pipeline and is never committed.
 
-To build it you need your own legally obtained copy of Auto Modellista. The game and its assets belong to their respective owners; this
-project is not affiliated with them.
-A bundle made by `automodellista package` contains your copy of the game and code
-generated from it: it is for your own machines only, and is not yours to
-redistribute.
+To build it you need your own legally obtained copy of Auto Modellista.
+The game and its assets belong to their respective owners; this project
+is not affiliated with them. A bundle made by `automodellista package`
+contains your copy of the game and code generated from it: it is for
+your own machines only, and is not yours to redistribute.
 
 ### License and credits
 
