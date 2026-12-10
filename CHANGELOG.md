@@ -9,6 +9,75 @@ and builds the wizard from game.toml's `[wizard]` table.
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-09
+
+**The nine Xbox-only cars pull again at the top end with the JP
+handling, wheels and pedal sets as controllers on the Mac and Linux, and
+a wizard that builds on exFAT and FAT32 drives.**
+
+### Added
+
+- **Wheels and joysticks:** a wheel, pedal set or flight stick that is
+  not a gamepad can now drive the game. On the menu's "Wheels and
+  joysticks" page, turn the wheel or press a pedal to bind it, then set
+  its range, dead zone and direction. On macOS and Linux (the Steam Deck
+  included) for now; Windows comes later. A device you never bind is
+  left alone.
+
+### Changed
+
+- **JP handling:** the mod's help and the docs now say what it does on
+  the nine Xbox-only cars (Acura, Hyundai, Chevrolet, Ford, Dodge and
+  Shelby): the JP grip, steering, dynamics and brakes, with their Xbox
+  car data and drivetrain, since the JP release never had them.
+- **Fewer draw calls in busy scenes:** batches of triangles stay merged
+  when the game sets the same state again, on every renderer.
+- **Render scale past 4x:** the menu's Render scale is no longer capped
+  at 4x; the factor is yours to pick. Only your GPU's limits lower it
+  (its largest texture size), and each step costs more video memory and
+  speed.
+
+### Fixed
+
+- **JP handling:** the nine Xbox-only cars pull again at the top end.
+  The JP traction control, made for cars of 280 PS at most, held back
+  their 355 to 507 PS from about 150 km/h, and their revs followed the
+  road speed a fifth low, so the Viper topped out near 240 km/h and
+  never reached 6th. They now keep the Xbox's traction control, revs and
+  rev limiter: the Viper reaches 6th and laps Suzuka about 5 s faster.
+  The mod's new **Xbox-only cars** setting picks one of four drivetrains
+  for them (`jp_handling.xbox_cars`, docs/playing.md).
+- **The wizard builds on exFAT and FAT32 drives:** a build folder on
+  such a drive (a USB stick or an SD card, say) made the wizard stop and
+  say the release had moved. It now builds there (issue #2).
+- **Closer to the console:** when the game tests for zero right after
+  two code paths meet, the recompiler now reads the result instead of a
+  register the game has just overwritten, so the choices made that way
+  come out as on the Xbox. It also locks `xchg` on memory as the console
+  does, leaves the flags alone after a shift by zero, and fills memory
+  in checked blocks. The game regenerates with these fixes when it
+  builds.
+
+### For developers
+
+- **Pins:** xboxrecomp-cli v0.28.0 and toolkit blinx2-v0.17.5, up from
+  v0.27.0 and blinx2-v0.17.4 (2026.12.2). The lifter changes the
+  generated code, so gen/ regenerates on the next build.
+- **Toolkit blinx2-v0.17.5:** the lifter fixes (the zero-flag join,
+  atomic `xchg` on memory, shifts by `cl` at a zero count, single reads
+  for memory read-modify-write and `div`), wheels and joysticks on the
+  SDL hosts (`input.joysticks`), tilt steering for games that opt in
+  (mod API v15), hidden mods (mod API v16), one wake per guest CPU
+  hand-off, and for the GLES backend shader warm-up, shared occlusion
+  fences, ranged draws, a zero-copy present on Android and the opt-in
+  ASTC stock-texture cache (`textures.stock`); and `render.scale` with
+  no fixed top (only the GPU's limits lower it).
+- **CLI v0.28.0:** drop-in mod packages (`mods`), `enhance textures
+  stock` (the ASTC cache for phones), release APKs by default (`build
+  android --debuggable` on request), exact 0 and 255 alpha after the
+  upscale, the wizard's headless `--prepare` and `--play` for
+  RecompLauncher, and the wizard on drives that record no owner.
+
 ## [2026.12.2] - 2026-12-04
 
 **Auto Modellista: International: three opt-in extras, the Japanese PS2

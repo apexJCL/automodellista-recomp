@@ -184,6 +184,11 @@ language = "en"           # the language the game is told the console is set
 "jp_handling.stick_full_lock" = 100  # with stick "custom": percent of the
                           # stick's tilt, 50..100, at which the wheels reach
                           # full lock
+"jp_handling.xbox_cars" = "xbox"  # with jp_handling on: the nine Xbox-only
+                          # cars' drivetrain, "xbox" (the Xbox's traction
+                          # control, revs and rev limiter), "xbox_traction",
+                          # "jp_engine" or "xbox_engine" (docs/env.md). Takes
+                          # effect at the next race. Also on the Mods page
 # "jp_handling.elf" = ""   # optional: your own SLPM_651.24 (the JP disc's ELF),
                           # only to check the bundled tables against; empty:
                           # jp/SLPM_651.24 in the game's data folder (beside the

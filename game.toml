@@ -54,9 +54,9 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-# v0.27.0: the round 28 roll-up.
-tag = "v0.27.0"
-commit = "ed7cce00da2a8cca0c32f0b5b685ba34fb6a771c"
+# v0.28.0: the round 29 release.
+tag = "v0.28.0"
+commit = "08c99a3aa36ff86ca15f297b58ca379abe01bde2"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -71,9 +71,12 @@ url = "https://github.com/apexJCL/xboxrecomp.git"
 # uses; older toolkits skip the branding). blinx2-v0.17.4 is the round 28
 # roll-up: the rep stos lifter fix (gen is regenerated with it) and mod
 # API v14, which AM's mods build against.
-tag = "blinx2-v0.17.4"
+# blinx2-v0.17.5 brings the lifter's zero-flag join fix (gen
+# regenerates with it), wheels and pedal sets as host input, and mod
+# API v16.
+tag = "blinx2-v0.17.5"
 branch = "blinx2/portability"
-commit = "57559ae0b57b8d2e3f75e17ceff841fd23c31d75"
+commit = "f3ed095e43101f2f453abc004551174ecd2b7bd7"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.

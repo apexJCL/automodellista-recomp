@@ -42,7 +42,9 @@
  *    and engine_eff_control run the port and skip the Xbox routine; R1
  *    resistance_control and R7 brake_func run the Xbox routine and a post
  *    puts JP's numbers over it; turbo_control2 and muff_control are skipped
- *    for the computer's cars, as JP's engine_parts_eff_func does.
+ *    for the computer's cars, as JP's engine_parts_eff_func does. The nine
+ *    Xbox-only cars keep the Xbox's R4 and rpm_control_for_speed by
+ *    default (xbox_only_car, SET_XBOX_CARS).
  *    R5 keeps the yaw rate and the velocity per frame inside (JP's units)
  *    and per second outside (design D6): unported Xbox code reads them.
  *  - 0xD0BD0 steering_func (R6, milestone 3): the player's car runs JP's
@@ -157,7 +159,11 @@ extern int xbox_path_hdd_root(char *out, size_t n);
 /* car_status_tbl's entry 30, which every car uses while the race state's
  * byte +0x117 (JP +0x167) is set. */
 #define STATUS_OVERRIDE         30u
+/* car_status_tbl's entries on the JP disc; the Xbox's 510 hold the nine
+ * Xbox-only cars at 340, 360, 370, 390, 391, 420, 421, 450 and 480
+ * (design D9.1, xbox_only_car). */
 #define CAR_IDS                 330u
+#define XBOX_CAR_IDS            510u
 /* car_status_tbl: a car id's *_status struct (design D1). */
 #define VA_CAR_STATUS_TBL       0x0033BDA8u
 /* Frames with no root run before the Xbox's car words go back. */
@@ -223,12 +229,22 @@ extern int xbox_path_hdd_root(char *out, size_t n);
 /* The player struct's bytes a jp_tel dump prints: past the car id (+0x706). */
 #define PLAYER_DUMP             0x710u
 
-enum { SET_ENABLE, SET_STICK, SET_STICK_DEAD, SET_STICK_CURVE, SET_STICK_LOCK, SET_N };
+enum {
+    SET_ENABLE, SET_STICK, SET_STICK_DEAD, SET_STICK_CURVE, SET_STICK_LOCK, SET_XBOX_CARS, SET_N
+};
 
 static const char *const k_offon[] = { "off", "on", NULL };
 /* The stick's response in a JP race (task 4.5), by SET_STICK's index. */
 static const char *const k_stick[] = { "ps2", "xbox", "custom", NULL };
 static const int k_stick_curve[] = { JP_STICK_PS2, JP_STICK_XBOX, JP_STICK_CUSTOM };
+/* The nine Xbox-only cars' drivetrain (design D9.1), by
+ * SET_XBOX_CARS's index: which of R4 (traction control and engine brake),
+ * R8's rpm_control_for_speed and the free-rev step (0x154) stay the
+ * Xbox's. */
+enum { XC_XBOX, XC_TRACTION, XC_JP_ENGINE, XC_ENGINE, XC_N };
+static const char *const k_xbox_cars[] = {
+    "xbox", "xbox_traction", "jp_engine", "xbox_engine", NULL
+};
 
 static const struct xbox_mod_setting k_set[SET_N] = {
     /* name, key, env, aliases, label, help, unit, kind, live, flags,
@@ -240,8 +256,12 @@ static const struct xbox_mod_setting k_set[SET_N] = {
       " stock parts at the next car select. It covers the tyre grip, the"
       " dynamics, the weight transfer, the brakes, the engine, the steering,"
       " each car's JP engine and gearing data and the JP stock parts. The"
-      " nine cars new on the Xbox, which the JP release never had, run the"
-      " JP handling on their own Xbox data."
+      " nine cars new on the Xbox, which the JP release never had (the"
+      " Acura, Hyundai, Chevrolet, Ford, Dodge and Shelby cars), run the"
+      " JP grip, steering, dynamics and brakes but keep their Xbox car data"
+      " (power, gearing, weight) and, by default, drivetrain (traction"
+      " control, revs and rev limiter), which their power and gearing were"
+      " tuned for (Xbox-only cars, below)."
       " Time attack records are kept apart while it is on; system link"
       " races run the stock handling. While it is on, the game is Auto"
       " Modellista: International: the title logo says so, and the title"
@@ -273,6 +293,18 @@ static const struct xbox_mod_setting k_set[SET_N] = {
       "With custom stick steering: the tilt at which the wheels reach full"
       " lock. 100 is the stick's edge, as on the PS2.",
       "%", XBOX_SET_INT, ENHANCE_LIVE, 0, 100, 50, 100, 1, NULL },
+    [SET_XBOX_CARS] = { "xbox_cars", NULL, "RECOMP_AM_JP_XBOX_CARS", NULL, "Xbox-only cars",
+      "The drivetrain of the nine cars the JP release never had. Their"
+      " power and gearing were tuned for the Xbox's, and the JP traction"
+      " control holds back more than 280 PS. xbox: the Xbox's traction"
+      " control, revs and rev limiter (the default; the Viper reaches 6th"
+      " and about 265 km/h at Suzuka). xbox_traction: the Xbox's traction"
+      " control, revs and rev limiter, with the JP engine's free revving (the fastest,"
+      " about 310 km/h, but it never reaches 6th). jp_engine: the JP"
+      " traction control, revs and rev limiter (the slowest, about 230"
+      " km/h). xbox_engine: the JP traction control, with the Xbox's revs"
+      " and rev limiter (about 225 km/h). Takes effect at the next race.",
+      NULL, XBOX_SET_ENUM, ENHANCE_LIVE, 0, XC_XBOX, 0, 0, 0, k_xbox_cars },
 };
 
 static const struct xbox_mod_desc k_desc = {
@@ -337,6 +369,10 @@ static void check_elf(void);
 static int s_check_tried;       /* one try per run: a bad file stays bad */
 static int s_check_want;        /* the mod is on: check the ELF once the paths are up */
 static int s_race_jp;           /* this race runs the JP routines */
+/* SET_XBOX_CARS as the race started: the free-rev step is set once there,
+ * so the hooks follow the same pick until the next race. */
+static int s_xbox_cars = XC_XBOX;
+static int s_xbox_cars_told;    /* logged once, so every log names it */
 static int s_link_told;         /* the system link refusal was logged */
 static int s_tel;               /* RECOMP_TRACE=jp_tel */
 static uint32_t s_frame;
@@ -1038,6 +1074,8 @@ static int link_race(void)
     return st && *g(st + 0x3Au) == RACE_KIND_LINK;
 }
 
+static int xbox_step(const uint8_t *pl);
+
 /* set_car_base_data: once per car as a race starts. */
 static void pre_race_start(struct xbox_mod_call *c, void *user)
 {
@@ -1080,15 +1118,23 @@ static void pre_race_start(struct xbox_mod_call *c, void *user)
     }
     if (s_race_jp) {
         uint32_t pl = player_of(c, user);
+        int xc = (int)s_api->setting(&k_desc, SET_XBOX_CARS);
 
+        if (xc < 0 || xc >= XC_N)
+            xc = XC_XBOX;
+        if (xc != s_xbox_cars || !s_xbox_cars_told)
+            s_api->log(&s_mod, "race start: Xbox-only cars: %s", k_xbox_cars[xc]);
+        s_xbox_cars = xc;
+        s_xbox_cars_told = 1;
         cars_jp();
         /* player_status_init, which calls this, set the rpm the engine
          * gains a frame on the throttle while the clutch slips (0x154,
          * rpm_control's step) to 100 on the U.S. disc and the Xbox, 2 on
          * the JP disc: with 100 the engine runs ahead of the wheels and
          * shifts early, with 2 it stays on rpm_control_for_speed's rpm
-         * (design D3, R8). The only value that routine sets differently. */
-        if (pl)
+         * (design D3, R8). The only value that routine sets differently.
+         * The nine Xbox-only cars may keep the Xbox's 100 (xbox_step). */
+        if (pl && !xbox_step(g(pl)))
             jp_wf(g(pl), JPX(0x154), 2.0f);
     }
 }
@@ -1141,7 +1187,52 @@ static uint32_t car_info_of(const uint8_t *pl)
     return slot >= 0 && slot < PLAYERS ? VA_CAR_INFO + CAR_INFO_SIZE * (uint32_t)slot : 0;
 }
 
-/* The car's *_status struct as rpm_control_for_speed takes it, or 0. */
+/* One of the nine cars the JP disc lacks (design D9.1). Their
+ * power and gearing were tuned for the Xbox drivetrain. JP's traction
+ * control caps an axle's drive force at its grip x drive_friction_tbl (0.6
+ * on the JP stock tyres) and keeps a tenth of the rest: the JP release's
+ * cars stop at 280 PS, but these make 355 to 507 PS and hit the cap from
+ * about 150 km/h. And JP's rpm on their gearing shifts them early into a
+ * gear they cannot pull. So by default (XC_XBOX) they keep the Xbox's
+ * driving_force_control (its traction control and engine brake, R4),
+ * rpm_control_for_speed and rev_control (R8) and the free-rev step (0x154,
+ * 100); SET_XBOX_CARS offers the other three drivetrains measured (D10,
+ * "ITEM"). Their ids lie past the JP disc's table, unless the race's
+ * +0x117 override puts every car on entry 30, a JP car. */
+static int xbox_only_car(const uint8_t *pl)
+{
+    uint32_t info = car_info_of(pl), st_va = g32(VA_RACE_STATE_PTR);
+    int16_t id;
+
+    if (!info || (st_va && *g(st_va + 0x117u)))
+        return 0;
+    memcpy(&id, g(info + 0x1Au), sizeof id);
+    return id >= 0 && (uint32_t)id >= CAR_IDS;
+}
+
+/* R4 stays the Xbox's: xbox and xbox_traction. */
+static int xbox_traction(const uint8_t *pl)
+{
+    return (s_xbox_cars == XC_XBOX || s_xbox_cars == XC_TRACTION) && xbox_only_car(pl);
+}
+
+/* R8 stays the Xbox's: all but jp_engine. */
+static int xbox_rpm(const uint8_t *pl)
+{
+    return s_xbox_cars != XC_JP_ENGINE && xbox_only_car(pl);
+}
+
+/* The free-rev step stays the Xbox's 100: xbox and xbox_engine. With
+ * xbox_traction the Xbox's rpm runs under JP's 2, the drivetrain these
+ * cars had before the tracker item with the Xbox's traction control. */
+static int xbox_step(const uint8_t *pl)
+{
+    return (s_xbox_cars == XC_XBOX || s_xbox_cars == XC_ENGINE) && xbox_only_car(pl);
+}
+
+/* The car's *_status struct as rpm_control_for_speed takes it, or 0: the
+ * Xbox's table, all 510 entries, so jp_engine runs JP's R8 on the nine's
+ * own Xbox words. */
 static uint32_t car_status_of(uint32_t info)
 {
     uint32_t st_va = g32(VA_RACE_STATE_PTR);
@@ -1150,7 +1241,7 @@ static uint32_t car_status_of(uint32_t info)
     memcpy(&id, g(info + 0x1Au), sizeof id);
     if (st_va && *g(st_va + 0x117u))
         id = STATUS_OVERRIDE;
-    if (id < 0 || (uint32_t)id >= CAR_IDS)
+    if (id < 0 || (uint32_t)id >= XBOX_CAR_IDS)
         return 0;
     return g32(VA_CAR_STATUS_TBL + 4u * (uint32_t)id);
 }
@@ -1195,13 +1286,13 @@ static void pre_car_moment(struct xbox_mod_call *c, void *user)
 }
 
 /* R4: the engine brake JP's get_driving_force_from_rpm had, then JP's
- * traction_control for both axles. */
+ * traction_control for both axles; the Xbox's for the nine (xbox_traction). */
 static void pre_driving_force(struct xbox_mod_call *c, void *user)
 {
     uint32_t va;
     uint8_t *pl = jp_player(c, user, &va);
 
-    if (!pl)
+    if (!pl || xbox_traction(pl))
         return;
     jp_engine_brake(pl);
     if (!jp_traction_ok(pl)) {
@@ -1295,7 +1386,8 @@ static void pre_engine_eff(struct xbox_mod_call *c, void *user)
     c->skip = 1;
 }
 
-/* R8: rpm_control_for_speed and its rev_control, JP's. */
+/* R8: rpm_control_for_speed and its rev_control, JP's; the Xbox's for the
+ * nine (xbox_rpm). */
 static void pre_rpm_for_speed(struct xbox_mod_call *c, void *user)
 {
     struct jp_rpm_car car;
@@ -1303,7 +1395,7 @@ static void pre_rpm_for_speed(struct xbox_mod_call *c, void *user)
     unsigned gear, fe;
     uint8_t *pl = jp_player(c, user, &va);
 
-    if (!pl)
+    if (!pl || xbox_rpm(pl))
         return;
     info = car_info_of(pl);
     st = info ? car_status_of(info) : 0;

@@ -24,9 +24,9 @@ copy, and it plays from the title screen to the race.
 - **Widescreen with the HUD at the screen edges.** 16:9, 16:10 or 21:9
   show more of the track, and the gauges, times, lap count and course map
   move out to the edges. [More](#hud-at-the-screen-edges)
-- **Render scale, anisotropic filtering and CRT shaders.** Up to 4 times
-  the Xbox's 640x480, filtering up to 16x, and crt-lottes, crt-hyllian or
-  fsr over the picture. [More](#render-scale)
+- **Render scale, anisotropic filtering and CRT shaders.** Any multiple of
+  the Xbox's 640x480 your GPU can draw, filtering up to 16x, and
+  crt-lottes, crt-hyllian or fsr over the picture. [More](#render-scale)
 - **An upscaled texture pack and redrawn menu text.** You build both from
   your own game files: the HUD, the menus, the tracks and the cars
   upscaled, and the menus' text redrawn sharp. [More](#texture-pack-and-menu-text)
@@ -145,7 +145,7 @@ asks for the render scale before it builds.
 
 | Mod | Menu page | What it does | Default |
 |---|---|---|---|
-| **Render scale** | Render | Draws the 3D at 1 to 4 times the Xbox's 640x480: sharper, slower. | 1 |
+| **Render scale** | Render | Draws the 3D at a whole multiple of the Xbox's 640x480, with no fixed top: sharper, slower. | 1 |
 | **Aspect ratio** | Render | Widescreen: 16:9, 16:10 or 21:9 show more at the sides instead of stretching the picture (from the next start). | 4:3 |
 | **Anisotropic filtering** | Render | Sharper ground and walls seen at a slant: 2, 4, 8 or 16. | 0 |
 | **Overscan crop** | Render | Crops the border an old TV hid, and zooms the rest (4:3 only). | 0 |
@@ -283,8 +283,13 @@ the next race, and off, the game is unchanged.
 - **What it ports:** the JP release's car dynamics, tyre grip, weight
   transfer, brakes, engine and rev control, and steering, each car's JP
   engine and gearing data, and the JP stock tyres and brakes. The nine
-  cars new on the Xbox run it on their own Xbox data. Computer drivers
-  keep the Xbox's driving.
+  cars new on the Xbox (the Acura, Hyundai, Chevrolet, Ford, Dodge and
+  Shelby cars) run the JP grip, steering, dynamics and brakes but keep
+  their Xbox car data (power, gearing, weight) and drivetrain (traction
+  control, revs and rev limiter; a setting picks another), since the JP
+  release never tuned them
+  ([docs/playing.md](docs/playing.md#jp-handling-opt-in) lists them).
+  Computer drivers keep the Xbox's driving.
 - **You need only the Xbox game:** the JP handling tables come with the
   port. If you own the JP disc, its executable is an optional
   cross-check of those tables ([docs/playing.md](docs/playing.md#jp-handling-opt-in)
@@ -354,6 +359,21 @@ The failures players hit most:
   Right-click the app and pick Open, once.
 - **Steam Deck: the first launch shows only a notice for a few minutes:**
   it is downloading Proton; the notice closes when the game starts.
+- **Windows: "the tag … is no commit … the tag moved; download the wizard
+  again":** the build folder is on an exFAT or FAT32 drive (often an
+  external or SD drive). Those drives record no file owner, so git refuses
+  the copy it has just made ("dubious ownership"), and the wizard misreads
+  that. Downloading the wizard again does not help. Pick a build folder on
+  an NTFS drive (for example under `C:`), or trust the folder once and
+  press Retry:
+
+  ```
+  git config --global --add safe.directory "E:/auto modellista/files/*"
+  ```
+
+  with your own build folder in place of `E:/auto modellista/files`
+  (the `/*` form needs git 2.46 or later). The next wizard release fixes
+  this ([#2](https://github.com/apexJCL/automodellista-recomp/issues/2)).
 
 The rest: [docs/playing.md](docs/playing.md#troubleshooting).
 

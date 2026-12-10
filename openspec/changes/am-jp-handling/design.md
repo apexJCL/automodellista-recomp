@@ -544,10 +544,44 @@ the default path should move to the data directory (`hdd/`, `config/`,
 ## D9. Policies (the open questions, with the recommended answers)
 
 1. **The nine cars with no JP data** (acu_b_00, che_a_00/01, dod_a_00,
-   for_a_00/01, hyu_a_00, hyu_b_00, she_a_00): JP code with the car's own
-   Xbox data, and the JP global tables. Their per-car fields are tuned for
-   U.S. Tuned, but the model is the JP one, which is what the option
-   promises. The Mods page notes it.
+   for_a_00/01, hyu_a_00, hyu_b_00, she_a_00; car ids 340, 390, 391, 450,
+   420, 421, 360, 370, 480): JP grip, steering, dynamics, brakes and
+   weight transfer, and the JP global tables, on the car's own Xbox data;
+   but by default the Xbox drivetrain (the user, 2026-12-08):
+   the Xbox's `driving_force_control` (R4: its traction control and
+   engine brake), `rpm_control_for_speed` and `rev_control` (R8) and
+   free-rev step (0x154 stays 100). `xbox_only_car` in `jp_mod.c` picks
+   them by car id (330 or more, the JP disc's table size, unless the
+   +0x117 override puts every car on entry 30). `engine_eff_control`,
+   `turbo_control2` and `muff_control` stay JP's. The docs and the Mods
+   page say so.
+   The setting **Xbox-only cars** (`xbox_cars`, `RECOMP_AM_JP_XBOX_CARS`,
+   read at each race start) offers the four drivetrains measured (the
+   user, 2026-12-08). Each says which of R4, R8 and the step stay the
+   Xbox's:
+
+   | Value | R4 | R8 (revs and rev limiter) | Step |
+   |---|---|---|---|
+   | `xbox` (default) | Xbox | Xbox | Xbox (100) |
+   | `xbox_traction` | Xbox | Xbox | JP (2) |
+   | `jp_engine` | JP | JP, on the Xbox table's words | JP |
+   | `xbox_engine` | JP | Xbox | Xbox |
+
+   `jp_engine` needs `car_status_of` to read the Xbox table's 510 entries,
+   not JP's 330; no JP car's id lies past 330, so that changes nothing
+   for them. Main's mix (JP R4, Xbox R8, JP step) is not offered: it was
+   the bug.
+   Why: their power and gearing were tuned for the U.S. drivetrain. JP's
+   traction control caps an axle's drive force at grip x
+   `drive_friction_tbl` (0.6 on the JP stock tyres) plus a tenth of the
+   rest; the JP release's cars stop at 280 PS, but these make 355 to 507
+   PS and hit the cap from about 150 km/h. And JP's rpm on their gearing
+   shifts them early into a gear they cannot pull. Before the tracker item they ran
+   JP's R4 and, by accident, the Xbox's `rpm_control_for_speed` (the bound
+   of JP's 330 ids) under JP's free-rev step: a mix that revved a
+   fifth low and never reached 6th. A player reported the Viper topping out
+   near 240 km/h against 300 with the mod off. D10, "ITEM", has the
+   four drivetrains measured.
 2. **CPU drivers**: the CPU cars run the same physics as the player, so in
    JP mode they run the JP model too, with the Xbox AI (`cpu_grip_func`)
    unchanged at first. If the A/B shows them spinning or too slow, port JP
@@ -1423,7 +1457,8 @@ the default path should move to the data directory (`hdd/`, `config/`,
     the other roots run the JP code. The attract demo races the same car,
     so every boot with the mod on logs the line, and the earlier runs on
     this car did too. This is a gap against D9.1: follow-up the tracker item, not
-    a gate.
+    a gate. Closed by the tracker item: the nine keep the Xbox's R8 by design, and
+    the line is gone (below).
   - A U.S.-only course: the DC5 on US Speed Way (course 0, 6 down from
     Suzuka in the Time Attack list, `am_drive_nav_c6.pad`), `straight`:
     0-100 2.88 s, 100 m in 4.57 s at 136.6, 148.0 at the brakes, 100-0
@@ -1455,6 +1490,44 @@ the default path should move to the data directory (`hdd/`, `config/`,
     in 5.02 s at 123.6, 133.6 at the brakes, 16.9 m (earlier Metal
     runs: 3.63, 4.98, 133.6, 16.96-17.07; one frame later to 100 km/h).
     There is no `[MOD jp_handling]` line, and every row is `mode=us`.
+- **The tracker item: the nine Xbox-only cars' top speed** (a player report: the
+  Viper, stock, tops out near 237 km/h in 4th with the mod on against 300
+  in 5th with it off, on the recording at the U.S. disc's first course).
+  Suzuka laps (`am_drive.py lap`, two laps, lap-lat 18) on the PC (native
+  Windows D3D11), the mod on; `notes/ITEM/`, runs in `runs/ITEM/`.
+  Top speed (km/h), lap 2:
+
+  | Drivetrain of the nine | Viper (car 450) | Corvette (391) |
+  |---|---|---|
+  | main 239fc77: JP R4, Xbox R8 under JP's step (the mix) | 257.8, 122.0 s | 244.1, 123.8 s |
+  | JP R4 and R8 (D9.1 as first written) | 230.0, 140.2 s | 220.2, 126.8 s |
+  | JP R4, Xbox R8 and step | 223.2, 127.8 s | 209.4, 131.1 s |
+  | Xbox R4, the mix's R8 | 312.1, 111.6 s | |
+  | **Xbox R4, R8 and step (this design)** | **264.3, 116.9 s** | **258.8, 118.7 s** |
+
+  The cap: on the mix at 157 km/h the Viper's engine gives 1013 at the
+  rear, the cap is 0.6 x 1048 grip, and 704 reaches the road; mod off it
+  gets 1158 to 1435 at those speeds. The mix's Viper turns 17.9 rpm per
+  km/h in 4th (the Xbox formula at radius 0.4572, final gear efficiency
+  1.0), JP's routine 22.7, the Xbox drivetrain 26.6 and mod off 28.6
+  (the engine ahead of the wheels).
+  It shifts 1-2 at 114 km/h (mod off 76) and would reach 6th only at
+  about 394 km/h. With the Xbox drivetrain it shifts at 88, 123, 156, 196
+  and 256 km/h and reaches 6th. The DC5 (a JP car) is unchanged: 184.1
+  km/h, shifts at 55/84/117/146/181, as on PCSX2's JP disc (184.0). The
+  mod-off runs are no reference for these cars: the driver spins them on
+  the U.S. handling (Viper 252.7, Corvette 149.0, lap 1 unfinished).
+  `scripts/test_jp_car_ids.py` checks that the nine are the structs only
+  ids past 330 reach in the Xbox's table, that the setting parses with
+  `xbox` the default, and that each value picks its R4, R8 and step.
+  The setting's runs, one Viper lap test per value on the final build
+  (top speed, lap 2, the 1-2 shift): `xbox` 264.3 km/h in 6th, 116.6 s,
+  88; `xbox_traction` 311.7 in 5th, 111.5 s, 125; `jp_engine` 230.0,
+  124.4 s, 86; `xbox_engine` 223.3, 127.7 s, 77. Each matches its
+  variant's run above (`jp_engine`'s first lap test had an off, 140.2 s).
+  The DC5 on the same build: 184.1, 135.6 s, shifts 55/84/117/146/181.
+  No run logs "out of range". The first JP race logs `race start:
+  Xbox-only cars: <value>`, and so does each race after a change.
 - **Stock check**: with the mod off, the telemetry and the frames of the
   same runs match main's build on the same toolkit. For M1 the check
   made is the U.S. disc's: with the mod off the straight matches it

@@ -186,10 +186,46 @@ of the U.S. ones. It is off by default, and off the game is unchanged.
   `--dest`, or set `mods."jp_handling.elf"` to the file's path.
 - **It takes effect at the next race.** Turning it off during a race puts
   the U.S. handling back at once.
-- **Every car**, the nine Xbox-only cars included, drives on JP physics
-  with its own Xbox data. The cars start with the JP release's stock
-  parts (tyres and brakes) instead of the U.S. ones. Computer drivers keep
-  the Xbox's driving.
+- **Every car** drives on JP physics and starts with the JP release's
+  stock parts (tyres and brakes) instead of the U.S. ones. Computer
+  drivers keep the Xbox's driving.
+- **The nine Xbox-only cars** never came out in Japan, so the JP release
+  has no tuning for them:
+
+  | Maker | Car |
+  |---|---|
+  | Acura | Integra Type R |
+  | Hyundai | Accent WRC, Tiburon |
+  | Chevrolet | Camaro Z28, Corvette (C5) |
+  | Ford | Mustang GT, Ford GT |
+  | Dodge | Viper GTS |
+  | Shelby | Cobra 427 Competition |
+
+  The JP code drives their grip, sliding, steering lock, brakes and weight
+  transfer, as on every car. They keep the Xbox's car data (power, gearing,
+  weight) and drivetrain: traction control, engine braking, how the revs
+  follow the road speed, and the rev limiter. Their power and gearing were
+  tuned for that drivetrain. The JP release's cars stop at 280 PS, and its
+  traction control holds back the Viper's 456 PS or the Ford GT's 507 from
+  about 150 km/h, so on the JP drivetrain these cars topped out near
+  230-260 km/h. So they handle the JP way and pull the Xbox way: a mix of
+  the two releases, likely less balanced in JP mode than the cars the JP
+  release tuned.
+
+  The mod's page has an **Xbox-only cars** setting for their drivetrain,
+  applied at the next race. The Viper's top speed at Suzuka is given for each:
+
+  | Value | Traction control | Revs and rev limiter | Viper |
+  |---|---|---|---|
+  | `xbox` (default) | Xbox | Xbox | 264 km/h, reaches 6th |
+  | `xbox_traction` | Xbox | Xbox, with JP free revving | 312 km/h, never 6th |
+  | `jp_engine` | JP | JP | 230 km/h |
+  | `xbox_engine` | JP | Xbox | 223 km/h |
+
+  ```toml
+  [mods]
+  "jp_handling.xbox_cars" = "xbox"   # "xbox_traction", "jp_engine", "xbox_engine"
+  ```
 - **Records.** While the mod is on, the time attack records are a separate
   JP set in `jp/jp_records` in the data folder. The game's save keeps the
   U.S. Tuned times, so the two sets never mix.

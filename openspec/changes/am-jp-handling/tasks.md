@@ -479,6 +479,16 @@ Modellista: International"; off, stock.
   Done: D10, "M5 review: untested paths and the stock checks". New
   shots: `m5/shots/on2` and `on2/logo-crop.png`, `metal-on`,
   `metal-off`. Follow-up the tracker item: R8 falls back to the Xbox routine
-  for car 450, `dod_a_00`. Gates: the Mac and PC builds, `pytest
+  for car 450, `dod_a_00` (closed by task 7.9). Gates: the Mac and PC builds, `pytest
   scripts` (also with both ELFs), ruff, and the toolkit's 12 targeted
   ctests.
+- [x] 7.9 The tracker item (a player report; closes the tracker item): the nine
+  Xbox-only cars keep the Xbox drivetrain by default, R4 and R8's
+  `rpm_control_for_speed` and the free-rev step (D9.1, the user's pick of
+  four measured), and the setting Xbox-only cars offers all four.
+  Done: D10, "ITEM". `xbox_only_car` and the `xbox_cars` setting in
+  `jp_mod.c`, its env row, `docs/env.md`, `config.default.toml`,
+  `scripts/test_jp_car_ids.py`, the Mods help, `docs/playing.md`, the
+  README and the changelog. Gates: the PC build (the Mac's disk was below
+  its floor), `pytest scripts`, ruff, a Viper lap per value and the DC5
+  control on the final commit.
