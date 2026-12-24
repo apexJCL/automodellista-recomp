@@ -1804,9 +1804,19 @@ const void *jp_mod(void)
 {
     return &s_mod;
 }
+
+int jp_mod_race_jp(void)
+{
+    return s_race_jp;
+}
 #else /* no mod API v12: stock */
 const void *jp_mod(void)
 {
     return NULL;
+}
+
+int jp_mod_race_jp(void)
+{
+    return 0;
 }
 #endif

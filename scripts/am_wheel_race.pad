@@ -1,0 +1,47 @@
+# The wheel telemetry's race drive (docs/wheel-ffb-reference.md,
+# "The harness"): a single race against 7 computer cars, so the car hits
+# show. The route to the grid is runs/walker-draw's race_nav.pad (
+# arcade > single race > Suzuka > Dodge Viper, AT; the save dir must hold
+# a save). Then full throttle into the pack with small weaves (contact with
+# the cars around), a wide line into the first corner's run-off and wall,
+# then the throttle again. Flip-timed; RECOMP_TRACE=wheel_tel.
+# --- the route to the grid ---
+f600:start:6
+f1200:start:6
+f1800:start:6
+f2700:a:6
+f3700:a:6
+f4300:a:6
+f5060:a:6
+f5800:a:6
+f6400:a:6
+f7320:a:6
+f8200:a:6
+f8800:a:6
+f9300:a:6
+f9800:a:6
+f10300:a:6
+f10800:a:6
+# --- the drive: throttle through the start and into the pack ---
+f11400:a:420
+f11820:a+lx=14000:45
+f11865:a+lx=-14000:45
+f11910:a+lx=14000:45
+f11955:a+lx=-14000:45
+f12000:a+lx=14000:45
+f12045:a+lx=-14000:45
+f12090:a+lx=14000:45
+f12135:a+lx=-14000:45
+f12180:a+lx=14000:45
+f12225:a+lx=-14000:45
+f12270:a+lx=14000:45
+f12315:a+lx=-14000:45
+f12360:a+lx=14000:45
+f12405:a+lx=-14000:45
+f12450:a+lx=14000:45
+f12495:a+lx=-14000:45
+# wide: no steering into the first corner, its run-off and wall
+f12540:a:420
+f12960:a+lx=-32767:240
+f13200:a:900
+f14140:@end

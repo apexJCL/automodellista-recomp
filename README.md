@@ -157,6 +157,8 @@ asks for the render scale before it builds.
 | **HUD at the screen edges** | Mods | On a wide screen, the race HUD's position, lap times, lap count, course map and gauge cluster (tachometer, gear and speed) move out to the edges, and the menus' TV widens to both edges. | on |
 | **Triggers accelerate and brake** | Mods | A new player starts on the game's controller type C: the right trigger accelerates and the left brakes (from the next start). | on |
 | **Analog pedals** | Mods | Partial throttle and braking from a pad's triggers, as a wheel's pedals; dead zone and response curve. | off |
+| **Direct wheel steering** | Mods | A bound steering wheel turns the car's wheels directly, on the game's own wheel path, with no stick dead zone; game or fixed-ratio response. Only with a wheel bound. | on |
+| **Wheel force feedback** | Mods | The car's forces on a force feedback wheel, as the PS2 game's GT Force: centring, tyre pull, road, kerbs and hits, a light wheel in the air (from the next start). Only with a wheel bound. | on |
 | **Handling: JP original** | Mods | The original Japanese PS2 release's handling in place of U.S. Tuned, from the next race; the game is then *Auto Modellista: International*. | off |
 
 ### Render scale
@@ -267,6 +269,30 @@ It needs the triggers on the throttle and the brake (controller type C,
 above). A keyboard key, or a button that is only on or off,
 drives exactly as without the mod, and replays and ghosts show the lap as
 you drove it.
+
+### Steering wheels
+
+Bind a wheel on the menu's Controls page (Wheels and joysticks); its own
+Wheel page then sets the rotation, the steering lock, the force feedback
+strength and the centring. Two mods do the game's side, and both do
+nothing until a wheel is bound:
+
+- **Direct wheel steering** puts the wheel on the game's own wheel path,
+  as the Xbox wheel had it: the rim's whole travel steers, with none of
+  the stick's dead zone. Response `game` spans the game's lock, which
+  narrows with speed; `fixed` gives a car's steering ratio. It works with
+  the U.S. and the JP handling. The Wheel page's Steering mode, Pad, puts
+  the wheel back on the stick.
+- **Wheel force feedback** rebuilds the PS2 release's GT Force feedback,
+  which the Xbox release dropped: the centring from the front tyres (or
+  the JP release's, in a JP race), the tyres' pull that goes light as the
+  front slides, the bumps, kerbs and rough ground, jolts on wall and car
+  hits, and a light wheel in the air. Outside a race and in the pause menu
+  the wheel just centres. Off, the wheel gets the game's pad rumble.
+
+Neither has been tried on a physical wheel yet: the forces are checked on
+recorded runs. If a wheel pulls the wrong way, set Invert force on its
+Wheel page, and report it.
 
 ### Handling: JP original
 

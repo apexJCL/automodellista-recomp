@@ -159,6 +159,63 @@ without the mod.
 Replays and ghosts record the car's path, so they show the lap as you
 drove it.
 
+### Steering wheels
+
+Bind a wheel on the menu's Controls page (Wheels and joysticks); its own
+Wheel page sets the rotation, the steering lock, the force feedback
+strength and the centring. Two mods, both on by default, do the game's
+side. Neither does anything until a wheel is bound, so pads and touch are
+unchanged:
+
+```toml
+[mods]
+"wheel_steer.enable" = "on"     # direct steering (the Wheel page's mode Auto or Direct)
+"wheel_steer.response" = "game" # "game": the rim spans the game's lock; "fixed": a ratio
+"wheel_steer.ratio" = 15.0      # with "fixed": degrees of rim per degree of the wheels
+"wheel_ffb.enable" = "on"       # the car's forces (read at start: the switch applies at restart)
+"wheel_ffb.spring" = "auto"     # "us", "jp", "auto" (jp in a JP race), "off" or "us_ps2"
+"wheel_ffb.aligning" = 50       # percent: the front tyres' pull
+"wheel_ffb.road" = 100          # percent: bumps, kerbs, rough ground
+"wheel_ffb.hits" = 100          # percent: wall and car hits
+"wheel_ffb.lightness" = "on"    # light in the air and on low grip
+```
+
+- **Direct steering.** On a pad the game reads the stick past a dead zone
+  of about a quarter of its travel. A wheel bound to the stick would do
+  nothing for its first quarter turn. The game has its own wheel path, the
+  one the Xbox wheel used: the front wheels follow the rim linearly, to the
+  game's lock, which narrows with speed. The `wheel_steer` mod puts a
+  bound wheel on that path, under both the U.S. and the JP handling (the
+  JP handling then takes the JP release's lock table for a wheel, as the
+  JP disc did with a GT Force). `fixed` gives a car's steering ratio
+  instead: 15 degrees of rim turn the wheels 1 degree, up to the game's
+  lock. The Wheel page's Steering mode, Pad, keeps the wheel on the stick.
+- **Force feedback.** The PS2 releases drove a Logitech GT Force; the
+  Xbox release dropped that code but keeps every value it read. The
+  `wheel_ffb` mod rebuilds it (`docs/wheel-ffb-reference.md`):
+  - the centring spring: the U.S. release's, centred on where the front
+    tyres travel and stiffer as they slip, or in a JP handling race the JP
+    release's, from the wheel's position and stiffer with speed. With
+    direct steering off the U.S. spring centres straight, and in a big
+    slide it holds a plain centring where the PS2 threw the rim to a stop
+    (`us_ps2` keeps the PS2's as is);
+  - the tyres' self-aligning pull, which grows with speed and cornering and
+    goes light as the front slides;
+  - the game's own rumble (bumps, kerbs, walls, the rev limit) as the PS2's
+    vibration, and a finer texture on gravel and grass;
+  - jolts on wall and car hits;
+  - a light wheel in the air and on low grip.
+
+  In menus, the pause menu and replays it eases out, and the wheel keeps
+  the Wheel page's centring. Off (from the next start), the wheel gets the
+  game's pad rumble and that centring. The Wheel page's Strength, Spring,
+  Damper, Rumble and Invert rows scale it all.
+- **Not tried on a physical wheel yet.** The forces were checked on
+  scripted laps with a recorded wheel. Which way a force pulls on a real
+  wheel is the first thing to check: at a steady left turn the rim must
+  pull back to the centre. If it pulls further in, set Invert force on the
+  Wheel page and report it.
+
 ### JP handling (opt-in)
 
 The Xbox release drives with the U.S. Tuned physics of the U.S. PS2
@@ -266,8 +323,8 @@ of the U.S. ones. It is off by default, and off the game is unchanged.
   ```
 
 - **Steering wheels** are read linearly over their travel. The mode is
-  checked on pads (the d-pad and the stick); a run on a real wheel is
-  still to come.
+  checked on pads (the d-pad and the stick) and on scripted laps with a
+  recorded wheel; a run on a real wheel is still to come.
 
 ## Texture pack
 

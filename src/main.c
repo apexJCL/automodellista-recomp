@@ -77,6 +77,9 @@
 #include "hud_mod.h"
 #include "triggers_mod.h"
 #include "pedals_mod.h"
+#include "wheel_steer_mod.h"
+#include "wheel_ffb_mod.h"
+#include "wheel_tel.h"
 #include "jp_handling/jp_mod.h"
 
 /*
@@ -982,8 +985,11 @@ static void host_enhance_init(void)
     /* The mods' table goes to the layer before xbox_enhance_init, which
      * runs their inits last. A NULL entry ends it, so a mod is added only
      * when built (hud_mod is NULL before mod API v6, pedals_mod and jp_mod
-     * before v12). */
-    static const struct xbox_mod *mods[5];
+     * before v12, wheel_steer_mod and wheel_ffb_mod before v17; wheel_tel
+     * unless RECOMP_TRACE=wheel_tel). wheel_steer goes before jp_handling:
+     * both hook steering_func, the pre hooks run in table order, and JP's
+     * reads the pad the wheel's sets. */
+    static const struct xbox_mod *mods[8];
     int nm = 0;
 
     if (hud_mod())
@@ -992,8 +998,14 @@ static void host_enhance_init(void)
         mods[nm++] = triggers_mod();
     if (pedals_mod())
         mods[nm++] = pedals_mod();
+    if (wheel_steer_mod())
+        mods[nm++] = wheel_steer_mod();
     if (jp_mod())
         mods[nm++] = jp_mod();
+    if (wheel_ffb_mod())
+        mods[nm++] = wheel_ffb_mod();
+    if (wheel_tel_mod())
+        mods[nm++] = wheel_tel_mod();
     xbox_mod_register_table(mods);
 #endif
     xbox_enhance_init(".", NULL);

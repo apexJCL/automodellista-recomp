@@ -169,6 +169,28 @@ language = "en"           # the language the game is told the console is set
                           # before the pedal moves
 "pedals.curve" = 1.0      # with pedals on: the response, 0.5..3.0; 1 is linear,
                           # higher gives finer control early in the travel
+"wheel_steer.enable" = "on"  # a bound steering wheel in direct mode (the Wheel
+                          # page) steers the car on the game's own wheel path,
+                          # with no stick dead zone. Nothing without a wheel;
+                          # pads are unchanged. Also on the Mods page
+"wheel_steer.response" = "game"  # "game": the rim spans the game's lock, which
+                          # narrows with speed (the Xbox wheel's); "fixed": a
+                          # steering ratio
+"wheel_steer.ratio" = 15.0  # with response "fixed": degrees of rim per degree
+                          # of the front wheels, 5..30
+"wheel_ffb.enable" = "on" # a force feedback wheel feels the car (the PS2 GT
+                          # Force's forces, rebuilt). Read at start (the Mods
+                          # page's switch applies at restart); nothing
+                          # without a wheel. "off": the game's pad rumble on
+                          # the wheel. Also on the Mods page
+"wheel_ffb.spring" = "auto"  # the centring: "us" (from the front tyres), "jp"
+                          # (from the wheel and the speed), "auto" (jp in a JP
+                          # handling race), "off", "us_ps2" (the PS2's as
+                          # is: pins the rim to a stop in a slide)
+"wheel_ffb.aligning" = 50 # percent: the front tyres' pull, light in a slide
+"wheel_ffb.road" = 100    # percent: bumps, kerbs and rough surfaces
+"wheel_ffb.hits" = 100    # percent: jolts on wall and car hits
+"wheel_ffb.lightness" = "on"  # light in the air and on low grip
 "jp_handling.enable" = "off"  # "on": the JP PS2 release's handling, on its
                           # tables, which come with the game (docs/env.md).
                           # Takes effect at the next race. Also on the Mods page

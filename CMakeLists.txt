@@ -96,6 +96,10 @@ set(GAME_SOURCES
     src/hud_mod.c
     src/triggers_mod.c
     src/pedals_mod.c
+    src/wheel_steer_mod.c
+    src/wheel_ffb_mod.c
+    src/wheel_ffb_model.c
+    src/wheel_tel.c
     src/jp_handling/jp_mod.c
     src/jp_handling/jp_friction.c
     src/jp_handling/jp_moment.c

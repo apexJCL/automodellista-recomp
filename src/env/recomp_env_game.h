@@ -28,7 +28,8 @@
  * foreign suspend, and 6 of 6 passed. */
 /* The mods' settings name their env rows, and the mod API refuses a
  * setting whose row is missing (src/hud_mod.c, src/triggers_mod.c,
- * src/pedals_mod.c, src/jp_handling/jp_mod.c). */
+ * src/pedals_mod.c, src/jp_handling/jp_mod.c, src/wheel_steer_mod.c,
+ * src/wheel_ffb_mod.c). */
 #define RECOMP_ENV_GAME_KEYS(X) \
     X(HUD, CONFIG, "RECOMP_HUD", NULL, "enhancements: mods.hud.enable, off|on (the HUD at the edges of a wide display.aspect; on by default)") \
     X(TRIGGERS, CONFIG, "RECOMP_TRIGGERS", NULL, "enhancements: mods.triggers.enable, off|on (a new player starts on controller type C, RT accelerates and LT brakes; a save keeps its own; on by default)") \
@@ -43,6 +44,18 @@
     X(AM_JP_STICK_FULL_LOCK, CONFIG, "RECOMP_AM_JP_STICK_FULL_LOCK", NULL, "enhancements: mods.jp_handling.stick_full_lock, with stick custom: 50..100 percent of the stick's tilt at which the wheels reach full lock (default 100)") \
     X(AM_JP_XBOX_CARS, CONFIG, "RECOMP_AM_JP_XBOX_CARS", NULL, "enhancements: mods.jp_handling.xbox_cars, xbox|xbox_traction|jp_engine|xbox_engine: the drivetrain of the nine Xbox-only cars in a JP race (xbox, the default: the Xbox traction control, revs and rev limiter; xbox_traction: the Xbox traction control, revs and rev limiter with JP free revving; jp_engine: JP's all; xbox_engine: JP traction control, Xbox revs and rev limiter); read at race start") \
     X(AM_JP_ELF, CONFIG, "RECOMP_AM_JP_ELF", NULL, "enhancements: mods.jp_handling.elf, optional: your own SLPM_651.24, to check the bundled tables against (default jp/SLPM_651.24 in the game's data folder, then in the game files)") \
+    X(AM_WHEEL_STEER, CONFIG, "RECOMP_AM_WHEEL_STEER", NULL, "enhancements: mods.wheel_steer.enable, off|on (a bound steering wheel in direct mode steers the car on the game's own wheel path, with no stick dead zone; on by default, nothing without a wheel)") \
+    X(AM_WHEEL_STEER_RESPONSE, CONFIG, "RECOMP_AM_WHEEL_STEER_RESPONSE", NULL, "enhancements: mods.wheel_steer.response, game|fixed (game, the default: the rim's travel spans the game's speed-dependent lock, as the Xbox wheel; fixed: a steering ratio)") \
+    X(AM_WHEEL_STEER_RATIO, CONFIG, "RECOMP_AM_WHEEL_STEER_RATIO", NULL, "enhancements: mods.wheel_steer.ratio, 5..30, with response fixed: degrees of rim per degree of the front wheels (default 15)") \
+    X(AM_WHEEL_STEER_TRACE, TRACE, "wheel_steer", NULL, "the wheel_steer mod: each steered steering_func call, by frame: the wheel's steer and angle, the pad x it set, the lock, the game's angle and the angle written") \
+    X(AM_WHEEL_FFB, CONFIG, "RECOMP_AM_WHEEL_FFB", NULL, "enhancements: mods.wheel_ffb.enable, off|on, at start (a force feedback wheel gets the car's forces, the PS2 GT Force's model rebuilt; off: the toolkit's default, the pad rumble on the wheel; on by default, nothing without a wheel)") \
+    X(AM_WHEEL_FFB_SPRING, CONFIG, "RECOMP_AM_WHEEL_FFB_SPRING", NULL, "enhancements: mods.wheel_ffb.spring, auto|us|jp|off: the centring spring (auto, the default: jp in a JP handling race, us otherwise)") \
+    X(AM_WHEEL_FFB_ALIGNING, CONFIG, "RECOMP_AM_WHEEL_FFB_ALIGNING", NULL, "enhancements: mods.wheel_ffb.aligning, 0..100 percent, the front tyres' self-aligning torque (default 50)") \
+    X(AM_WHEEL_FFB_ROAD, CONFIG, "RECOMP_AM_WHEEL_FFB_ROAD", NULL, "enhancements: mods.wheel_ffb.road, 0..100 percent, the game's rumble and the rough surfaces as vibration (default 100)") \
+    X(AM_WHEEL_FFB_HITS, CONFIG, "RECOMP_AM_WHEEL_FFB_HITS", NULL, "enhancements: mods.wheel_ffb.hits, 0..100 percent, the jolts of wall and car hits (default 100)") \
+    X(AM_WHEEL_FFB_LIGHT, CONFIG, "RECOMP_AM_WHEEL_FFB_LIGHT", NULL, "enhancements: mods.wheel_ffb.lightness, off|on: the wheel goes light in the air and on low-grip surfaces (default on)") \
+    X(AM_WHEEL_FFB_TRACE, TRACE, "wheel_ffb", NULL, "the wheel_ffb mod: one [WHEEL_FFB] line a frame per wheel while it sends: the car's inputs (speed, steer, lock, front slip, air, grip, surface) and the frame it sends (force, spring, centre, damper, vibration, jolt), by the [WHEEL_TEL] frame count") \
+    X(AM_WHEEL_TEL, TRACE, "wheel_tel", NULL, "the wheel telemetry (src/wheel_tel.c): one [WHEEL_TEL] line a frame with the player's car state for force feedback (speed, steering, slip, loads, surfaces, rumble requests, pause and race bytes); scripts/am_wheel_tel.py makes a CSV of it") \
     X(AM_JP_TEL, TRACE, "jp_tel", NULL, "the jp_handling mod's telemetry: the player's car each frame (both modes; the mod on, or off with the menu enabled), its car_info slot and unlock bits when they change and its struct as it first moves ([JP_TEL] info, unlocks, player hex lines), the roots' calls per car and frame every 600 frames and the grips twice a second (mod on) ([JP_TEL] lines)")
 
 #define RECOMP_ENV_GAME_DEFAULTS(D) \
