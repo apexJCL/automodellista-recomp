@@ -54,9 +54,9 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-# v0.29.0: the round 30 release.
-tag = "v0.29.0"
-commit = "c6e9b27084e7507a32a9487ebc7c92e4e0670f69"
+# v0.30.0: the round 31 release.
+tag = "v0.30.0"
+commit = "f642299ed80b74a126ee0791c1ff9262113ba310"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -75,9 +75,11 @@ url = "https://github.com/apexJCL/xboxrecomp.git"
 # regenerates with it), wheels and pedal sets as host input, and mod
 # API v16. blinx2-v0.18.0 merges upstream v0.19.0 and adds wheel force
 # feedback with mod API v17, which the wheel_ffb mod builds against.
-tag = "blinx2-v0.18.0"
+# blinx2-v0.18.1 keeps D3D11's vertex ring whole inside a batch and
+# stops lifting switch-table runs as code (gen regenerates).
+tag = "blinx2-v0.18.1"
 branch = "blinx2/portability"
-commit = "7fe42b1da4daeea3fd0804def4da139795d7191b"
+commit = "3ec35d77a87fbeda95e15315c2a0c99efc274849"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
