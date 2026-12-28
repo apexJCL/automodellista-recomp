@@ -37,8 +37,8 @@ and `./automodellista analyze` then `./automodellista recomp` regenerate `src/re
 
 | Component | Pinned at | Where |
 |---|---|---|
-| xboxrecomp-cli (`xbr`) | tag `v0.30.0`, commit `f642299` | `game.toml` `[cli]` |
-| xboxrecomp toolkit (fork) | tag `blinx2-v0.18.1`, commit `3ec35d7`, branch `blinx2/portability` | `game.toml` `[toolkit]` |
+| xboxrecomp-cli (`xbr`) | tag `v0.31.0`, commit `74ab69c` | `game.toml` `[cli]` |
+| xboxrecomp toolkit (fork) | tag `blinx2-v0.18.2`, commit `1e143c6`, branch `blinx2/portability` | `game.toml` `[toolkit]` |
 | llvm-mingw | `20260922` | `game.toml` `[toolchain]` |
 
 `./automodellista doctor` reports what is in use and whether it is the pin.

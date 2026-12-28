@@ -21,6 +21,7 @@ explicit value still wins.
 |---|---|---|
 | `RECOMP_GUEST_LOCK` | `1` | CRI's ADX manager keeps its threads apart by thread priority and SuspendThread alone, which host threads running side by side break: the boot froze in the ADX lock, or the mwidle wake gave up ("1060102 adxm_goto_mwidle_border") and the game halted. One guest thread at a time is the console's one CPU. Alone it still hung 3 of 6 headless Mac runs |
 | `RECOMP_DEBUG=guest_sched` | `1` | with the lock, the guest CPU follows the title's thread priorities and counts another thread's suspend: 6 of 6 headless Mac runs passed. A Deck (Proton) run of the PC-built exe reached the race with no ADX error; the native PC D3D11 run is a task in `openspec/changes/bootstrap/tasks.md` |
+| `RECOMP_DISPATCH_GATE` | `1` | the one-CPU DISPATCH gate, as in BLiNX 1, BLiNX 2 and Burnout 3: a title thread at DISPATCH_LEVEL and a DPC never run at once, as on the console. Without it XAPI's USB DPC (sub_002BA3C0) walked an endpoint's TD chain while a title thread cancelled a transfer on it, and its error-retire loop (sub_002B9F67) never ended: the timer thread at 100% of a core, no more frames, the audio ring looping, at a menu change (2 hangs in about 60 phone boots without it, none in 24 with it and two cores kept busy). `=0` is the A/B |
 | `RECOMP_VBLANK` | `paced` | the 60 Hz vblank schedule. Since toolkit v0.16 `1` is the plain tick, which ran at about 42 Hz on the Mac and slowed play and the race-start audio; `=0` turns the vblank thread off |
 
 ## Config
@@ -95,7 +96,8 @@ defaults. Then it sets `RECOMP_GAME_FILES=Documents/game_files`,
 `RECOMP_HDD_DIR=Documents/hdd`, `RECOMP_CONFIG=Documents/config/config.toml`
 and `RECOMP_STDIO_LOG=Documents/logs/game-<time>.log`, each also only when
 unset, and keeps the newest `LOG_KEEP` game logs. The defaults above
-(`RECOMP_GUEST_LOCK`, `RECOMP_DEBUG=guest_sched`, `RECOMP_VBLANK`) apply
+(`RECOMP_GUEST_LOCK`, `RECOMP_DEBUG=guest_sched`, `RECOMP_DISPATCH_GATE`,
+`RECOMP_VBLANK`) apply
 there as everywhere. iOS always presents on the display's refresh, and the
 audio DSP is off there (no `RECOMP_APU_DSP`): the game plays the plain mix.
 No key is new.

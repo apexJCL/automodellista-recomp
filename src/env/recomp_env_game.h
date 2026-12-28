@@ -25,7 +25,19 @@
  * adxm_goto_mwidle_border") and the title's error callback halted the game.
  * The lock alone, FIFO and blind to priority, still hung 3 of 6 headless
  * runs; with guest_sched the guest CPU honours the priority and counts the
- * foreign suspend, and 6 of 6 passed. */
+ * foreign suspend, and 6 of 6 passed.
+ *
+ * DISPATCH_GATE: the one-CPU DISPATCH gate, as BLiNX 1, BLiNX 2 and Burnout 3
+ * have it. The guest CPU lock leaves DPCs out (the timer thread runs them
+ * beside the guest), so without the gate XAPI's USB DPC (sub_002BA3C0, the
+ * OHCI done queue; XPP section) walked an endpoint's TD chain while a title
+ * thread at DISPATCH_LEVEL cancelled a transfer on it and freed its TDs. The
+ * error-retire loop in sub_002B9F67 then followed a chain that never ends:
+ * the timer thread spun at 100% of a core, vblanks and DPCs stopped, the
+ * game froze at a menu change and the APU replayed its ring (2
+ * hangs in about 60 boots on a phone without the gate, none in 24 with it
+ * and two cores kept busy). On the console the raise to DISPATCH keeps the
+ * DPC out; the gate does that here. */
 /* The mods' settings name their env rows, and the mod API refuses a
  * setting whose row is missing (src/hud_mod.c, src/triggers_mod.c,
  * src/pedals_mod.c, src/jp_handling/jp_mod.c, src/wheel_steer_mod.c,
@@ -60,6 +72,7 @@
 
 #define RECOMP_ENV_GAME_DEFAULTS(D) \
     D(GUEST_LOCK, "1") \
-    D(GUEST_SCHED, "1")
+    D(GUEST_SCHED, "1") \
+    D(DISPATCH_GATE, "1")
 
 #endif

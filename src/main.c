@@ -75,6 +75,7 @@
 #  endif
 #endif
 #include "hud_mod.h"
+#include "tilt_race_mod.h"
 #include "triggers_mod.h"
 #include "pedals_mod.h"
 #include "wheel_steer_mod.h"
@@ -985,11 +986,12 @@ static void host_enhance_init(void)
     /* The mods' table goes to the layer before xbox_enhance_init, which
      * runs their inits last. A NULL entry ends it, so a mod is added only
      * when built (hud_mod is NULL before mod API v6, pedals_mod and jp_mod
-     * before v12, wheel_steer_mod and wheel_ffb_mod before v17; wheel_tel
-     * unless RECOMP_TRACE=wheel_tel). wheel_steer goes before jp_handling:
-     * both hook steering_func, the pre hooks run in table order, and JP's
-     * reads the pad the wheel's sets. */
-    static const struct xbox_mod *mods[8];
+     * before v12, tilt_race_mod before v15, wheel_steer_mod and
+     * wheel_ffb_mod before v17; wheel_tel unless RECOMP_TRACE=wheel_tel).
+     * wheel_steer goes before jp_handling: both hook steering_func, the
+     * pre hooks run in table order, and JP's reads the pad the wheel's
+     * sets. tilt_race hooks nothing (a frame callback). */
+    static const struct xbox_mod *mods[9];
     int nm = 0;
 
     if (hud_mod())
@@ -1006,6 +1008,8 @@ static void host_enhance_init(void)
         mods[nm++] = wheel_ffb_mod();
     if (wheel_tel_mod())
         mods[nm++] = wheel_tel_mod();
+    if (tilt_race_mod())
+        mods[nm++] = tilt_race_mod();
     xbox_mod_register_table(mods);
 #endif
     xbox_enhance_init(".", NULL);
@@ -1043,8 +1047,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
  *
  * iOS: the toolkit's ios_host.m owns main (the early guest window, the
  * Documents layout and launch.env, then SDL_RunApp) and calls this as the
- * title's entry, on the main thread, with the same body. */
-#if defined(__APPLE__) && TARGET_OS_IPHONE
+ * title's entry, on the main thread, with the same body. Android: the
+ * toolkit's android_host.c is SDL_main in libmain.so (the early guest
+ * window, the app's files dir and launch.env) and calls this the same way. */
+#if (defined(__APPLE__) && TARGET_OS_IPHONE) || defined(__ANDROID__)
 int recomp_title_main(int argc, char **argv);
 int recomp_title_main(int argc, char **argv)
 #else

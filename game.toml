@@ -54,9 +54,9 @@ title = "auto modellista"
 # The xboxrecomp-cli ./automodellista runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `automodellista pins refresh` prints the newest release.
-# v0.30.0: the round 31 release.
-tag = "v0.30.0"
-commit = "f642299ed80b74a126ee0791c1ff9262113ba310"
+# v0.31.0: the round 32 release.
+tag = "v0.31.0"
+commit = "74ab69cbdadd07e63008f7ea41af0538f0ebec5f"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -77,9 +77,11 @@ url = "https://github.com/apexJCL/xboxrecomp.git"
 # feedback with mod API v17, which the wheel_ffb mod builds against.
 # blinx2-v0.18.1 keeps D3D11's vertex ring whole inside a batch and
 # stops lifting switch-table runs as code (gen regenerates).
-tag = "blinx2-v0.18.1"
+# blinx2-v0.18.2 averages a render scale above the screen down at
+# present and has the one-CPU DISPATCH gate this game turns on.
+tag = "blinx2-v0.18.2"
 branch = "blinx2/portability"
-commit = "3ec35d77a87fbeda95e15315c2a0c99efc274849"
+commit = "1e143c6ed4807d5e596b3e23a3d610f2e2e12584"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -114,7 +116,10 @@ exe = "automodellista_recomp"
 # clang); linux is the native Linux build (DXVK-native), cross-built
 # against the Steam Runtime 3.0 (sniper) sysroot. Drop one to stop `build`
 # offering it.
-targets = ["windows", "macos", "linux"]
+# android is the arm64 APK, OpenGL ES 3 where the device has it,
+# self-built from the player's own dump and never published
+# (docs/android.md).
+targets = ["windows", "macos", "linux", "android"]
 linux_dir = "build-linux"
 # The enhancements layer is built in, as for every game (render scale,
 # filter, fullscreen, pacing; its defaults leave the game stock), with the
@@ -139,8 +144,9 @@ game_files = "game_files"
 app = "AutoModellista"
 product = "automodellista-recomp"
 # Windows and the SteamOS-like Linux PC (both from the windows build), the
-# Mac, and the native Linux build (DXVK-native, from the linux build).
-targets = ["windows", "steamos", "macos", "linux"]
+# Mac, the native Linux build (DXVK-native, from the linux build) and the
+# Android APK (from the android build; packaging/android/README.part).
+targets = ["windows", "steamos", "macos", "linux", "android"]
 # The Homebrew formulae the macos target links (otool -L
 # build/automodellista_recomp): the toolkit links SDL3 directly, so no sdl2.
 brew = ["sdl3", "openssl", "libepoxy"]
@@ -187,7 +193,9 @@ art = "docs/images/hero.png"
 # them to the release.
 [wizard]
 repo = "https://github.com/apexJCL/automodellista-recomp.git"
-targets = ["windows", "steamos", "macos"]
+# android: the "Android phone or tablet" card (the CLI's docs/wizard.md,
+# Android): the player ticks the SDK licence, and the APK stays theirs.
+targets = ["windows", "steamos", "macos", "android"]
 # No icon: the CLI's generic gamepad glyph, as BLiNX 1 and 2. The
 # game's art and the publishers' marks are not mine to publish; the
 # bundle's own icon comes from the player's XBE ([package] icon).
@@ -223,12 +231,33 @@ key = "scale"
 label = "Render scale"
 hint = "Draws the game sharper on a big screen; needs a faster graphics card."
 kind = "range"
-# The toolkit's render.scale stops at 4 (SCALE_MAX in src/enhance/enhance.c).
+# render.scale has no fixed top in the toolkit since blinx2-v0.17.5 (only
+# the GPU's largest texture lowers it), so this slider's top is a choice:
+# 8 is 5120x3840, past a 4K screen's lines. With the toolkit's present fix
+# (3916da3d, from the round that moves the [toolkit] pin past it), a scale
+# above the screen's is averaged down in a window or desktop fullscreen
+# (present.surface = "window"); under gamescope the compositor scales it.
+# A higher scale still goes in config.toml or the menu, whose slider ends
+# at the GPU's limit.
 min = 1
-max = 4
+max = 8
 default = 1
 config = "render.scale"
-labels = { "1" = "640×480, as on the Xbox", "2" = "1280×960", "3" = "1920×1440", "4" = "2560×1920, the sharpest" }
+labels = { "1" = "640×480, as on the Xbox", "2" = "1280×960", "3" = "1920×1440", "4" = "2560×1920", "6" = "3840×2880", "8" = "5120×3840, the sharpest" }
+
+# The texture pack, built from the player's own game files and put in the
+# bundle, on (package --texture-preset; xboxrecomp-cli docs/wizard.md).
+# Only "ui": "all" needs Upscayl for the tracks and cars (the world
+# class's upscaler never falls back), which a wizard-only player has not
+# set up; the README's advanced steps cover it.
+[[wizard.option]]
+key = "textures"
+label = "Texture pack"
+hint = "Sharper menus, HUD and text, made from your own game files (about 2.6 GB, adds build time). Needs render scale 2 or more to show."
+kind = "choice"
+values = ["off", "ui"]
+default = "off"
+flag = "--texture-preset"
 
 [[wizard.option]]
 key = "fullscreen"
@@ -236,6 +265,16 @@ label = "Start fullscreen"
 kind = "bool"
 default = false
 config = "present.fullscreen"
+
+# The languages the disc carries, in the dashboard's order: the menu's
+# Game page offers these as system.language, and the runtime takes no
+# other (CLI [system]). XGetLanguage picks the text: ja the Shift-JIS set
+# (s20rm04.bin); de, fr, es and it their own help lines and mail tables
+# (mail_tbl0N_g/f/s/i.bin, in every afs01 archive); the menus' sprite
+# labels stay English in every language. Checked on Metal with fr and de
+# (runs/am-issues/mac/lang-*).
+[system]
+languages = ["en", "ja", "de", "fr", "es", "it"]
 
 [mods]
 # The 2D library's draw entries (design D2), hooked by src/hud_mod.c so the

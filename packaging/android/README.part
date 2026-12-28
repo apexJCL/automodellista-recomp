@@ -1,0 +1,21 @@
+Install and update (Android)
+----------------------------
+AutoModellista-@VERSION@-android.apk is built on your computer from your
+own copy of the game and signed with your own debug key (~/.android). It
+is yours alone: never share or upload it.
+
+Install it with USB debugging on and the phone plugged in:
+"./automodellista android install", then "./automodellista android
+push-files" to copy game_files/ to
+Android/data/com.example.automodellista/files/game_files/ (the wizard's
+"Install and copy the game" does both). Installing a newer APK keeps the
+game files and saves; uninstalling the app deletes them.
+docs/android.md in the source has every step.
+
+Options
+-------
+The first launch opens the Start page with the common settings. Back
+opens the in-game menu while you play. Without a controller the touch
+controls show, laid out for racing; Menu > Controls > Tilt steering
+steers by turning the phone. More options go in files/config/launch.env,
+as described in docs/android.md.

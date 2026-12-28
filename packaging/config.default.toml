@@ -24,9 +24,14 @@
 # (the keyboard and mouse, off by default) are in docs/runtime/config.md.
 
 [render]
-scale = 1                 # internal resolution factor: 1 (stock 640x480) to 4
-                          # (Metal and Direct3D 11; the software renderer
-                          # ignores it)
+scale = 1                 # internal resolution factor: 1 (stock 640x480) and
+                          # up, with no fixed top (the GPU's largest texture
+                          # lowers it). Metal and Direct3D 11; the software
+                          # renderer ignores it. With a toolkit that averages
+                          # the present (after blinx2-v0.18.1), a scale past
+                          # the screen's lines is smoother, in a window or
+                          # desktop fullscreen; under gamescope the
+                          # compositor scales the frame
 aniso = 0                 # anisotropic filtering on mipmapped textures: 0 (stock,
                           # off) or 2..16; sharper ground and walls at a distance
                           # (Metal and Direct3D 11)
@@ -136,6 +141,46 @@ ui_scale = 1.0            # the menu's and the overlays' size over the automatic
                           # scale, 0.75 to 2 in quarter steps: larger for a TV
                           # across the room. Also on the menu
 
+[touch]
+# The on-screen controls on a phone or a tablet with no pad (on there by
+# default; nothing on a desktop). A racing layout instead of the toolkit's
+# generic pad, for controller type C (mods."triggers.enable"): the left
+# thumb steers on the stick, the right thumb works the pedals at the bottom
+# right (RT accelerates, LT brakes, beside it) with the face buttons above
+# them; Black and White keep their actions. Type C's column binds the
+# triggers, A, B, X, Y, Black and White (openspec change am-trigger-layout,
+# D1) and no stick click, so L3 and R3 are left out. Positions are x, y
+# in the screen's safe area (0..1) and a size in points (the toolkit's
+# docs/runtime/config.md, Touch controls); a player's config.toml entry for
+# a control replaces this one.
+hide = ["left_thumb", "right_thumb"]
+layout.left_stick = [0.14, 0.60, 170]
+layout.dpad = [0.33, 0.84, 100]
+layout.right_stick = [0.52, 0.80, 90]
+layout.left_trigger = [0.70, 0.80, 110]
+layout.right_trigger = [0.90, 0.77, 130]
+layout.face = [0.87, 0.35, 140]
+layout.black = [0.68, 0.40, 60]
+layout.white = [0.18, 0.12, 60]
+
+[tilt]
+# Steering by turning the phone or tablet like a wheel (the toolkit's tilt
+# steering, docs/runtime/config.md, Tilt steering). This game opts in on
+# the left stick's X, the steering; the player turns it on under Menu >
+# Controls > Tilt steering, on Android and iOS only; that is the one
+# switch (the game's glue behind it is not on the Mods page and has no
+# mods. key). It takes the way the phone is held as straight ahead when
+# turned on, on the grid at each race's countdown, and at Re-centre or the
+# CENTRE touch button. It steers only while you drive: the menus read the
+# left stick as a d-pad. A controller always has the steering; the touch stick
+# takes it while touched, and tilt takes it back when the phone turns.
+axis = "left_x"
+# enabled = false         # off by default
+# range = 30              # degrees of tilt for full lock, 10 to 90
+# dead_zone = 2           # degrees around the centre that steer nothing
+# smoothing = 0.5         # 0 quickest to 1 smoothest
+# invert = false
+
 [storage]
 ram_cache = true          # the cache partition (Z:) in memory, capped at the
                           # stock 750 MB: what the game writes there as it plays
@@ -147,10 +192,9 @@ ram_cache = true          # the cache partition (Z:) in memory, capped at the
 
 [system]
 language = "en"           # the language the game is told the console is set
-                          # to, read at boot: en ja de fr es it ko zh pt. A
-                          # code the game does not ship (game.toml [system]
-                          # languages) gives English. Also on the menu's Game
-                          # page when the game names its languages
+                          # to, read at boot: en, ja, de, fr, es or it (the
+                          # disc's six; any other gives English). Also on the
+                          # menu's Game page
 
 [mods]
 "hud.enable" = "on"       # the race HUD at the edges of a wide screen (on by

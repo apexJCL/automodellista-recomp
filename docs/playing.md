@@ -12,7 +12,7 @@ developers' side is in [developers.md](developers.md).
 | Your own, legally obtained copy of Auto Modellista: a disc image (`.iso`) or the extracted folder with `default.xbe` | The game's code and assets come from it. This project does not provide or link to them, and refuses other titles. |
 | A build machine: a Mac (Apple silicon), a Linux PC or a Windows PC, with about 15 GB free | The bundle is built from your dump on your machine. A Mac can build every target; Linux builds the Windows, SteamOS and native Linux bundles, Windows the Windows and SteamOS ones. The native Linux bundle needs Docker for its first build (the Steam Runtime sysroot). |
 | The build wizard, or [uv](https://docs.astral.sh/uv/getting-started/installation/), git and Python 3.9 or newer | The wizard fetches what it needs itself. By hand, `./automodellista` fetches everything else (CMake, Ninja, the compiler, the toolkit), each download checked against a pinned sha256. |
-| A controller, or the keyboard | A pad is player 1. |
+| A controller (or the keyboard, once turned on) | A pad is player 1. The keyboard is off by default on Windows, the Steam Deck and Linux (on on a Mac): `[input] keyboard = true` in `config/config.toml`, or `RECOMP_KEYBOARD=1` in `config/launch.env`, turns it on. |
 
 ## Platforms
 
@@ -110,9 +110,9 @@ page, from the next start) leaves new players on type A. A save you make
 keeps whatever type the controls hold then, so a new player's first save
 stores type C.
 
-With the keyboard and no save, the throttle and the brake are the keys
-for the triggers: 3 accelerates and 1 brakes (Z, the A button, was the
-throttle on type A).
+With the keyboard on (above) and no save, the throttle and the brake are
+the keys for the triggers: 3 accelerates and 1 brakes (Z, the A button,
+was the throttle on type A).
 
 The triggers are on/off, not gradual: the game turns a trigger pressed
 past a quarter of its travel into full throttle (or full brake) within a
@@ -392,6 +392,14 @@ CLI's `docs/texture-pack.md` has the rest.
   when that is done.
 - **Windows: SmartScreen warns about the wizard or the setup program.**
   It is not signed: More info > Run anyway.
+- **The game takes no input.** The keyboard is off by default except on a
+  Mac: turn it on with `[input] keyboard = true` in `config/config.toml`
+  (or `RECOMP_KEYBOARD=1` in `config/launch.env`). A pad works without
+  it. On a Steam Deck, start the game from its Steam entry (the wizard
+  adds it), in Game Mode or Desktop Mode: started from the folder, Steam
+  keeps the Deck's controls for the desktop and the game sees no pad.
+  The log (`logs/game-*.log`) says `host pad added` when a pad reaches
+  the game.
 
 ## Reporting a bug
 

@@ -162,7 +162,10 @@ off and they come back. A key on a keyboard hides them too, and touching
 the screen brings them back.
 
 With controller type C (a new player's default, see playing.md's
-Controls) the right trigger is the throttle and the left the brake.
+Controls) the right trigger is the throttle and the left the brake. The
+layout is a racing one: the left stick (steering) large on the left, the
+two pedals at the bottom right with the face buttons above them, and no
+stick clicks (type C binds none).
 
 The menu button opens the in-game menu (the controls hide while it is
 open): tap to pick, drag to scroll. With the controls hidden, Back+L3
@@ -183,6 +186,20 @@ Every key is described under `[touch]` in the toolkit's
 `docs/runtime/config.md`.
 `touch.controls = "off"` brings back the "Connect a game controller"
 notice in their place.
+
+## Tilt steering
+
+Turn on **Tilt steering** in the menu's Controls page to steer by turning
+the iPhone or iPad like a wheel; it is off until then. The way you hold it when
+you turn it on, on the grid at each countdown and when you press **CENTRE** (a small
+touch button at the top, shown while tilt is on) or **Re-centre** in the
+menu is straight ahead. Either landscape works. The same group sets the
+tilt for full lock (30 degrees by default), the dead zone, the smoothing
+and invert. Tilt steers only while you drive, never the menus. A
+connected controller always has the steering; touching the touch stick
+takes it, and turning the iPhone or iPad again after letting go gives it back to
+tilt. Keys: `[tilt]` in the
+toolkit's `docs/runtime/config.md`.
 
 ## Differences from the other platforms
 

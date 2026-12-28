@@ -9,6 +9,88 @@ and builds the wizard from game.toml's `[wizard]` table.
 
 ## [Unreleased]
 
+## [2026.12.6] - 2026-12-27
+
+**No more freezes at a menu change, Auto Modellista on your own Android
+phone, and the game's text in your language.**
+
+### Fixed
+- **No more freeze at a menu change:** now and then, mostly on Android, the
+  game stopped drawing at a menu change while its music kept looping. The
+  game's controller code and the Xbox's USB handler could run at once;
+  they now take turns, as on the Xbox's single CPU.
+- A render scale higher than your screen smooths edges instead of only
+  costing speed: 5x or 6x on a 1440p screen looked the same as 4x. In a
+  window or desktop fullscreen on Windows, macOS and Linux; in the Steam
+  Deck's Game Mode, Steam scales the picture as before.
+
+### Added
+- **Play in your language:** a Language row on the menu's Game page picks
+  English, Japanese, German, French, Spanish or Italian, the languages on
+  the disc (from the next start). The help lines and the garage mail
+  follow it; the menus' labels stay English, as on the Xbox.
+- **Android, early:** build Auto Modellista for your own arm64 phone or
+  tablet (Android 11 or later) from your own copy of the game, on your
+  Windows PC, Mac or Linux PC. The wizard has an "Android phone or tablet"
+  card: tick the Android SDK licence on Review, build, then plug the phone
+  in and "Install and copy the game". It draws with OpenGL ES 3, plays
+  with a controller or with on-screen touch controls laid out for racing
+  (the stick to steer, the pedals under the right thumb), and Back opens
+  the in-game menu. There is no APK to download: each player builds
+  their own, and it stays on their own devices. It asks the phone for a
+  60 Hz display mode, and the render scale is capped by the device's
+  memory. [docs/android.md](docs/android.md) has the steps.
+- **Tilt steering (phones and tablets):** Menu > Controls > Tilt steering
+  steers by turning the device like a wheel. Off by default; it steers
+  only while you drive, re-centres on the grid at each countdown, and a
+  controller or the touch stick takes over whenever you use them.
+
+### Changed
+- The wizard's render scale slider goes up to 8, and the wizard can
+  build the texture pack for the menus, the HUD and the text into your
+  bundle (Options > Texture pack).
+- The README lists the texture pack steps one by one, from the wizard's
+  build folder to the menu's Pack page, and says how to turn the keyboard
+  on (it is off by default except on a Mac).
+
+### For developers
+
+- **Pins:** xboxrecomp-cli v0.31.0 and toolkit blinx2-v0.18.2, up from
+  v0.30.0 and blinx2-v0.18.1 (2026.12.5). gen/ regenerates on the next
+  build (the CLI's generation key now covers middleware ranges; this game
+  declares none).
+- **`RECOMP_DISPATCH_GATE` on by default:** the one-CPU DISPATCH gate
+  BLiNX 1, BLiNX 2 and Burnout 3 already run. Without it the kernel's
+  timer thread ran XAPI's USB DPC while a title thread at DISPATCH_LEVEL
+  cancelled a transfer and freed its descriptors, and the DPC looped on
+  the broken chain (2 hangs in about 60 phone boots; none in 24 with the
+  gate, no race speed cost). `=0` is the A/B.
+- **Toolkit blinx2-v0.18.2:** netplay LAN discovery and the session mod
+  hold-off; time-stretched session audio (WSOLA, bit-exact at tempo 1);
+  occlusion counts at guest resolution above 1x (`occ_grid`); the
+  occlusion settle budget follows `render.scale` (8 ms a 1x step, at most
+  32 ms); the present averages a shrunk frame (D3D11, Metal); `det.pipe`
+  and deterministic scheduling; Android asks for a 60 Hz display mode and
+  caps `render.scale` by memory.
+- **CLI v0.31.0:** `[[pipeline.middleware]]`, third-party ranges whose
+  functions read as the library's in gen; the new-game
+  `config.default.toml` carries `det.pipe`.
+- **`android` in every target list:** `[build]`, `[package]` and
+  `[wizard] targets`; the `[android]` defaults fit (package id
+  `com.example.automodellista`, label AutoModellista), so the table is
+  left out, as in BLiNX 1. `packaging/android/` (launch defaults
+  and README.part) and a `[touch]` racing layout and `[tilt]` (axis
+  `left_x`, off) in config.default.toml. On Android the title is
+  libmain.so and its entry is `recomp_title_main` (openspec change
+  `am-android`).
+- **Not yet on OpenGL ES:** texture packs, run-time text (glyphs, so the
+  JP handling mod's International title images show the stock ones),
+  ambient occlusion and the post shaders; touch play has no rumble. The
+  game draws in full without them.
+- **`tilt_race`:** a hidden mod (mod API v16) that opens tilt only while
+  the player drives and re-centres it at the countdown's start and its
+  "1"; Controls > Tilt steering is the one switch.
+
 ## [2026.12.5] - 2026-12-25
 
 **A toolkit and CLI update: a D3D11 renderer fix for one-frame glitches, and

@@ -86,6 +86,7 @@ stays on your machines.
   Steam.
 - Lets you pick the basic options before building:
   - Render scale
+  - Texture pack
   - Start fullscreen
 - Makes small updates for a device that already has a build, and reuses
   most of the work when you build again.
@@ -146,6 +147,7 @@ asks for the render scale before it builds.
 | Mod | Menu page | What it does | Default |
 |---|---|---|---|
 | **Render scale** | Render | Draws the 3D at a whole multiple of the Xbox's 640x480, with no fixed top: sharper, slower. | 1 |
+| **Language** | Game | The language the game is told the console is set to: English, Japanese, German, French, Spanish or Italian. The help lines and the garage mail follow it; the menus' labels stay English (from the next start). | English |
 | **Aspect ratio** | Render | Widescreen: 16:9, 16:10 or 21:9 show more at the sides instead of stretching the picture (from the next start). | 4:3 |
 | **Anisotropic filtering** | Render | Sharper ground and walls seen at a slant: 2, 4, 8 or 16. | 0 |
 | **Overscan crop** | Render | Crops the border an old TV hid, and zooms the rest (4:3 only). | 0 |
@@ -248,7 +250,8 @@ mod on, a player with no save starts on type C: the right trigger
 accelerates, the left brakes, the left stick steers. A save keeps the type
 it chose, so an older save stays on its layout until you pick type C in
 the game's controller settings; a new player's first save stores type C.
-On the keyboard, 3 accelerates and 1 brakes. Mods > Triggers accelerate
+On the keyboard (off by default except on a Mac; see the gotchas below),
+3 accelerates and 1 brakes. Mods > Triggers accelerate
 and brake > off keeps new players on type A, from the next start.
 
 The triggers stay on or off, as the game reads a pad: past a quarter of
@@ -351,10 +354,67 @@ game's own, stretched. A texture pack replaces them with larger ones: the
 HUD, the gauges and the font through xBR at 4x, the menu art at 2x, and
 the tracks and cars through Upscayl. The menus' captions and help lines
 are drawn at run time, so a glyph file redraws them sharp instead. You
-build both from your own game files with `./automodellista enhance`; no
-pack is distributed, and it stays on your machines like the game. Pick
-the pack on the menu's Pack page. The steps:
-[docs/playing.md](docs/playing.md#texture-pack).
+build both from your own game files; no pack is distributed, and it stays
+on your machines like the game.
+
+**With the wizard:** on its Options page, set Texture pack to `ui`. The
+wizard builds the pack for the menus, the HUD and the text (about 2.6 GB,
+and some extra build time) and puts it in your bundle, already turned on.
+Play at render scale 2 or more: at 1 the larger textures have no pixels to
+show in. The menu's Pack page turns it off and on again.
+
+**By hand (advanced):** for the tracks and the cars too, or the menus'
+text redrawn sharp. You need [uv](https://docs.astral.sh/uv/getting-started/installation/),
+Python 3.9 or newer and git installed and on your PATH (on Windows:
+`winget install --id=astral-sh.uv -e` and `winget install --id=Git.Git -e`,
+plus Python from python.org; on a Mac: `brew install uv git`; on Linux:
+the uv install script from its page, or your distribution's uv
+package);
+the wizard keeps its own copies in its tools folder, which a terminal does
+not see.
+
+1. Build the game once with the wizard. Its build folder (the one you
+   picked; by default `%LOCALAPPDATA%\automodellista-recomp` on Windows,
+   `~/Library/Application Support/automodellista-recomp` on a Mac,
+   `~/.local/share/automodellista-recomp` on Linux and the Steam Deck)
+   now holds a `src` folder: open a terminal there. On Windows, open `src`
+   in Explorer, type `cmd` in the address bar and press Enter. On a Mac or
+   Linux: `cd "<build folder>/src"`.
+2. Build the pack (`./automodellista` in place of `automodellista.cmd` on
+   a Mac or Linux):
+
+   ```
+   automodellista.cmd enhance textures build --preset ui
+   ```
+
+   `--preset all` adds the tracks and the cars (about 3.5 GB); it needs
+   [Upscayl](https://upscayl.org), named as
+   [docs/playing.md](docs/playing.md#texture-pack) shows.
+3. The pack is `dist\enhance\textures\textures.pack` inside `src`. Copy
+   it into a `textures` folder beside the game's `config` folder (make the
+   folder if it is not there):
+
+   | Platform | Copy `textures.pack` to |
+   |---|---|
+   | Windows | `%LOCALAPPDATA%\AutoModellista\textures\` |
+   | macOS | `~/Library/Application Support/AutoModellista/textures/` |
+   | Steam Deck (Proton) | `~/Games/AutoModellista/textures/` |
+   | Linux native, installed with `install.sh` | `~/Games/AutoModellista-linux/textures/` |
+
+4. Start the game, open the menu (F10, or Back+L3 on a pad), go to the
+   Pack page and pick `textures.pack`. Use render scale 2 or more.
+5. Optional, the menus' text redrawn sharp: run
+   `automodellista.cmd enhance glyphs`, copy
+   `dist\enhance\glyphs\glyphs.xrgl` into the same `textures` folder, and
+   add these two lines to `config\config.toml` (it applies at the next
+   start):
+
+   ```toml
+   [textures]
+   glyphs = "glyphs.xrgl"
+   ```
+
+More detail: [docs/playing.md](docs/playing.md#texture-pack).
 
 ![The gauge cluster at render scale 3 without the pack, its digits and dial stretched from the Xbox's pixels, and with the pack, the same art redrawn at 4x](docs/images/pair-texpack.png)
 
@@ -385,21 +445,18 @@ The failures players hit most:
   Right-click the app and pick Open, once.
 - **Steam Deck: the first launch shows only a notice for a few minutes:**
   it is downloading Proton; the notice closes when the game starts.
-- **Windows: "the tag … is no commit … the tag moved; download the wizard
-  again":** the build folder is on an exFAT or FAT32 drive (often an
-  external or SD drive). Those drives record no file owner, so git refuses
-  the copy it has just made ("dubious ownership"), and the wizard misreads
-  that. Downloading the wizard again does not help. Pick a build folder on
-  an NTFS drive (for example under `C:`), or trust the folder once and
-  press Retry:
+- **The game takes no input:** a controller drives it; the keyboard is off
+  by default except on a Mac. To play on the keyboard, add these lines to
+  `config/config.toml` in the game's data folder:
 
-  ```
-  git config --global --add safe.directory "E:/auto modellista/files/*"
+  ```toml
+  [input]
+  keyboard = true
   ```
 
-  with your own build folder in place of `E:/auto modellista/files`
-  (the `/*` form needs git 2.46 or later). The next wizard release fixes
-  this ([#2](https://github.com/apexJCL/automodellista-recomp/issues/2)).
+  On a Steam Deck, start the game from its Steam entry (the wizard adds
+  one), not from its folder: only then does Steam hand the Deck's controls
+  to the game.
 
 The rest: [docs/playing.md](docs/playing.md#troubleshooting).
 
